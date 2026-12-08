@@ -26,3 +26,8 @@ def sessions(persona: str) -> list[dict]:
 def dev_personas() -> list[str]:
     """The development personas of the frozen split (notes/split.json)."""
     return json.loads((ROOT / "notes" / "split.json").read_text())["dev"]
+
+
+def test_personas() -> list[str]:
+    """The held-out test personas of the frozen split (notes/split.json). Stage 1 reports these only."""
+    return json.loads((ROOT / "notes" / "split.json").read_text())["test"]
