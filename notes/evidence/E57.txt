@@ -1,0 +1,72 @@
+# Evidence E57
+script:       scripts/explore/E57_repeat_divergence.py
+run at:       2026-12-08T15:53:50-08:00
+memrecon:     eb9d32f (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+main run c75993a3ed, repeat run 042e22997d
+
+== academic_researcher
+  note/discard: first differs at session 8, differs in 151 of 158 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+      [m00005] main:   ('The user added a new project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility" to their content memory.', None, 1)
+      [m00005] repeat: ('The user is working on a project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility." The project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables. The proposed budget is $800,000
+      [m00006] main:   ("The user's project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables.", None, 1)
+      [m00006] repeat: None
+      [m00007] main:   ("The user's project has a proposed budget of $800,000, covering research, development, and validation phases.", None, 1)
+      [m00007] repeat: None
+      recall records identical: the difference comes from ingestion
+  note/replace: first differs at session 8, differs in 151 of 158 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+      [m00005] main:   ('The user added a new project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility" to their content memory.', None, 1)
+      [m00005] repeat: ('The user is working on a project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility." The project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables. The proposed budget is $800,000
+      [m00006] main:   ("The user's project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables.", None, 1)
+      [m00006] repeat: None
+      [m00007] main:   ("The user's project has a proposed budget of $800,000, covering research, development, and validation phases.", None, 1)
+      [m00007] repeat: None
+      recall records identical: the difference comes from ingestion
+  note/keep: first differs at session 8, differs in 151 of 158 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+      [m00005] main:   ('The user added a new project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility" to their content memory.', None, 1)
+      [m00005] repeat: ('The user is working on a project proposal titled "Deep Learning for Regional Energy Demand Forecasting under Climate Volatility." The project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables. The proposed budget is $800,000
+      [m00006] main:   ("The user's project aims to develop and validate advanced deep learning models for highly accurate, long-term predictive analytics of energy demand across a specific regional grid, incorporating dynamic climate variables.", None, 1)
+      [m00006] repeat: None
+      [m00007] main:   ("The user's project has a proposed budget of $800,000, covering research, development, and validation phases.", None, 1)
+      [m00007] repeat: None
+      recall records identical: the difference comes from ingestion
+  log/none: identical in all 158 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== business_executive
+  note/discard: identical in all 145 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  note/replace: identical in all 145 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  note/keep: identical in all 145 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  log/none: identical in all 145 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== content_writer
+  note/discard: identical in all 151 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  note/replace: identical in all 151 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  note/keep: identical in all 151 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  log/none: identical in all 151 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== creative_designer
+  note/discard: identical in all 147 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  note/replace: identical in all 147 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  note/keep: identical in all 147 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+  log/none: identical in all 147 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== marketing_manager
+  note/discard: identical in all 156 sessions; failures main 0/1, repeat 0/1 (recall/ingest)
+  note/replace: identical in all 156 sessions; failures main 0/1, repeat 0/1 (recall/ingest)
+  note/keep: identical in all 156 sessions; failures main 0/1, repeat 0/1 (recall/ingest)
+  log/none: identical in all 156 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== software_engineer
+  note/discard: identical in all 163 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  note/replace: identical in all 163 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  note/keep: identical in all 163 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  log/none: identical in all 163 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
+== startup_founder
+  note/discard: identical in all 155 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  note/replace: identical in all 155 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  note/keep: identical in all 155 sessions; failures main 1/0, repeat 1/0 (recall/ingest)
+  log/none: identical in all 155 sessions; failures main 0/0, repeat 0/0 (recall/ingest)
+
