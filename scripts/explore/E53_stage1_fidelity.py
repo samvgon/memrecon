@@ -22,6 +22,7 @@ which includes a rewrite that is about another part of the memory, not only one 
 """
 import json
 import math
+import os
 import random
 from collections import Counter, defaultdict
 
@@ -37,6 +38,7 @@ CONDITIONS = [("note", "discard"), ("note", "replace"), ("note", "keep"), ("log"
 KINDS = ("number", "date", "name", "title", "item")
 MIN_GROUP = 30  # D64 (6)
 DRAWS, SEED = 10_000, 329  # D64 (5)
+SEED_RUN = int(os.environ.get("MEMRECON_STAGE1_SEED", "0"))  # 0: the main run (D64); E56 sets 1 for the fresh-call repeat
 
 
 def pct(a, b):
@@ -72,7 +74,7 @@ def stage1_config():
         f = p / "config.json"
         if p.is_dir() and f.exists():
             c = json.loads(f.read_text())
-            if not c.get("pilot") and not c.get("seed") and c.get("sessions") == "all" and c.get("rewrite_prompt") == REWRITE_PROMPT \
+            if not c.get("pilot") and c.get("seed", 0) == SEED_RUN and c.get("sessions") == "all" and c.get("rewrite_prompt") == REWRITE_PROMPT \
                     and c.get("select_prompt") == SELECT_PROMPT and (p / "report.md").exists():
                 return p
     raise SystemExit("No finished full Stage 1 run with the current prompts.")
