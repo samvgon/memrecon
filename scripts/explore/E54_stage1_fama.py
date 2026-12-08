@@ -125,6 +125,10 @@ if __name__ == "__main__":
 
     print("3. COST (D64 (10), from saved records; see the docstring for why not the ledger)")
     for c in conds:
+        if c == "full_history":
+            toks = [rows_of[c][k].get("history_tokens") or 0 for k in keys]
+            print(f"  {c:13} whole history in context: mean {sum(toks) / len(toks):8.0f} tokens per question (counted by the agent's tokenizer)")
+            continue
         shown = [sum(len(t) for t in rows_of[c][k].get("shown_text") or []) for k in keys]
         print(f"  {c:13} memories shown to the answer step: mean {sum(shown) / len(shown):8.0f} characters (about {sum(shown) / len(shown) / 4:6.0f} tokens) per question")
     for c in conds:
