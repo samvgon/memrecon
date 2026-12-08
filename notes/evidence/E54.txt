@@ -1,0 +1,52 @@
+# Evidence E54
+script:       scripts/explore/E54_stage1_fama.py
+run at:       2026-12-08T12:39:58-08:00
+memrecon:     ce4485d (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed; answers from results/stage1/c75993a3ed/answers (answer_v1, top 50, D60; judge_v1, D61)
+  105 questions; unanswered or unjudged (scored 0 FAMA, as Memora counts a failed answer): {'note_discard': 0, 'note_replace': 0, 'note_keep': 1, 'log_none': 1, 'full_history': 0}
+
+1. FAMA, MPA, FAA (x100, mean over questions)
+  note_discard  FAMA  65.0   MPA  67.5   FAA  92.2
+        remembering  n= 35  FAMA  67.7
+        reasoning    n= 35  FAMA  50.5
+        recommending n= 35  FAMA  76.9
+  note_replace  FAMA  55.7   MPA  56.5   FAA  96.2
+        remembering  n= 35  FAMA  63.5
+        reasoning    n= 35  FAMA  19.0
+        recommending n= 35  FAMA  84.6
+  note_keep     FAMA  65.8   MPA  67.2   FAA  98.0
+        remembering  n= 35  FAMA  69.6
+        reasoning    n= 35  FAMA  41.9
+        recommending n= 35  FAMA  86.0
+  log_none      FAMA  64.5   MPA  71.1   FAA  74.7
+        remembering  n= 35  FAMA  60.3
+        reasoning    n= 35  FAMA  51.4
+        recommending n= 35  FAMA  81.7
+  full_history  FAMA  28.4   MPA  34.8   FAA  75.8
+        remembering  n= 35  FAMA  26.7
+        reasoning    n= 35  FAMA   4.8
+        recommending n= 35  FAMA  53.9
+
+2. PAIRED AGAINST DISCARD, per question (difference = condition minus discard, FAMA points)
+  note_replace  mean  -9.3, 95% interval [-14.4, -4.2] (bootstrap over personas); higher on 21, lower on 28, same on 56 questions; sign test p = 0.392
+        per persona: academic_researcher -19.9, business_executive -15.9, content_writer -4.4, creative_designer -3.4, marketing_manager -8.8, software_engineer +1.1, startup_founder -13.8
+  note_keep     mean  +0.8, 95% interval [-2.6, +4.3] (bootstrap over personas); higher on 25, lower on 19, same on 61 questions; sign test p = 0.451
+        per persona: academic_researcher -1.3, business_executive -4.4, content_writer +8.3, creative_designer +1.8, marketing_manager -5.8, software_engineer +5.6, startup_founder +1.4
+  log_none      mean  -0.6, 95% interval [-5.1, +3.4] (bootstrap over personas); higher on 22, lower on 29, same on 54 questions; sign test p = 0.401
+        per persona: academic_researcher -9.8, business_executive -8.6, content_writer +0.0, creative_designer +2.3, marketing_manager +2.4, software_engineer +4.8, startup_founder +4.9
+  full_history  mean -36.6, 95% interval [-41.6, -31.2] (bootstrap over personas); higher on 8, lower on 71, same on 26 questions; sign test p = 9.69e-14
+        per persona: academic_researcher -47.4, business_executive -41.0, content_writer -31.0, creative_designer -24.3, marketing_manager -42.9, software_engineer -33.7, startup_founder -35.8
+
+3. COST (D64 (10), from saved records; see the docstring for why not the ledger)
+  note_discard  memories shown to the answer step: mean     7534 characters (about   1884 tokens) per question
+  note_replace  memories shown to the answer step: mean     7546 characters (about   1887 tokens) per question
+  note_keep     memories shown to the answer step: mean     8586 characters (about   2147 tokens) per question
+  log_none      memories shown to the answer step: mean     6125 characters (about   1531 tokens) per question
+  full_history  whole history in context: mean    38523 tokens per question (counted by the agent's tokenizer)
+  note_discard  at the end of history:  106.6 live memories,    12646 characters per persona (mean)
+  note_replace  at the end of history:   97.7 live memories,    12073 characters per persona (mean)
+  note_keep     at the end of history:  138.6 live memories,    18120 characters per persona (mean)
+  log_none      at the end of history:  170.9 live memories,    17609 characters per persona (mean)
