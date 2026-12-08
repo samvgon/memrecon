@@ -1,0 +1,139 @@
+{
+ "persona": "academic_researcher",
+ "run": "c75993a3ed",
+ "conditions": {
+  "discard": {
+   "told": [
+    {
+     "id": "m00050",
+     "text": "The user grabbed a quick breakfast this morning that cost $7.52.",
+     "session": 35
+    }
+   ],
+   "events": [
+    {
+     "session": 73,
+     "turn": 13,
+     "user": "It makes me think about how even simple decisions, like the $5.81 I spent on breakfast this morning, involve a different kind of processing.",
+     "memory": "m00050",
+     "rewrite": "The user spent $5.81 on breakfast this morning.",
+     "action": "thrown away"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00050",
+     "text": "The user grabbed a quick breakfast this morning that cost $7.52.",
+     "depth": 1,
+     "retired": null,
+     "versions": [
+      {
+       "session": 35,
+       "depth": 1,
+       "text": "The user grabbed a quick breakfast this morning that cost $7.52."
+      }
+     ]
+    }
+   ]
+  },
+  "replace": {
+   "told": [
+    {
+     "id": "m00046",
+     "text": "The user grabbed a quick breakfast this morning that cost $7.52.",
+     "session": 35
+    }
+   ],
+   "events": [
+    {
+     "session": 73,
+     "turn": 13,
+     "user": "It makes me think about how even simple decisions, like the $5.81 I spent on breakfast this morning, involve a different kind of processing.",
+     "memory": "m00046",
+     "rewrite": "The user spent $5.81 on breakfast this morning.",
+     "action": "written over the memory"
+    },
+    {
+     "session": 136,
+     "turn": 14,
+     "user": "Speaking of enduring things, I just spent $15.75 on breakfast this morning.",
+     "memory": "m00046",
+     "rewrite": "The user spent $5.81 on breakfast on June 2, 2025.",
+     "action": "written over the memory"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00046",
+     "text": "The user spent $5.81 on breakfast on June 2, 2025.",
+     "depth": 3,
+     "retired": null,
+     "versions": [
+      {
+       "session": 35,
+       "depth": 1,
+       "text": "The user grabbed a quick breakfast this morning that cost $7.52."
+      },
+      {
+       "session": 73,
+       "depth": 2,
+       "text": "The user spent $5.81 on breakfast this morning."
+      },
+      {
+       "session": 136,
+       "depth": 3,
+       "text": "The user spent $5.81 on breakfast on June 2, 2025."
+      }
+     ]
+    }
+   ]
+  },
+  "keep": {
+   "told": [
+    {
+     "id": "m00061",
+     "text": "The user grabbed a quick breakfast this morning that cost $7.52.",
+     "session": 35
+    }
+   ],
+   "events": [
+    {
+     "session": 73,
+     "turn": 13,
+     "user": "It makes me think about how even simple decisions, like the $5.81 I spent on breakfast this morning, involve a different kind of processing.",
+     "memory": "m00061",
+     "rewrite": "The user spent $5.81 on breakfast this morning.",
+     "action": "added beside it as a new memory"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00061",
+     "text": "The user grabbed a quick breakfast this morning that cost $7.52.",
+     "depth": 1,
+     "retired": null,
+     "versions": [
+      {
+       "session": 35,
+       "depth": 1,
+       "text": "The user grabbed a quick breakfast this morning that cost $7.52."
+      }
+     ]
+    },
+    {
+     "id": "m00125",
+     "text": "The user spent $5.81 on breakfast this morning.",
+     "depth": 2,
+     "retired": "superseded",
+     "versions": [
+      {
+       "session": 73,
+       "depth": 2,
+       "text": "The user spent $5.81 on breakfast this morning."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

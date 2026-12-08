@@ -1,0 +1,126 @@
+{
+ "persona": "marketing_manager",
+ "run": "c75993a3ed",
+ "conditions": {
+  "discard": {
+   "told": [
+    {
+     "id": "m00036",
+     "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team.",
+     "session": 33
+    }
+   ],
+   "events": [
+    {
+     "session": 112,
+     "turn": 5,
+     "user": "Please remove 'Regional Media Operations Team' from the stakeholders.",
+     "memory": "m00036",
+     "rewrite": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list.",
+     "action": "thrown away"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00036",
+     "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team.",
+     "depth": 1,
+     "retired": "superseded",
+     "versions": [
+      {
+       "session": 33,
+       "depth": 1,
+       "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team."
+      }
+     ]
+    }
+   ]
+  },
+  "replace": {
+   "told": [
+    {
+     "id": "m00036",
+     "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team.",
+     "session": 33
+    }
+   ],
+   "events": [
+    {
+     "session": 112,
+     "turn": 5,
+     "user": "Please remove 'Regional Media Operations Team' from the stakeholders.",
+     "memory": "m00036",
+     "rewrite": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list.",
+     "action": "written over the memory"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00036",
+     "text": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list.",
+     "depth": 2,
+     "retired": "superseded",
+     "versions": [
+      {
+       "session": 33,
+       "depth": 1,
+       "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team."
+      },
+      {
+       "session": 112,
+       "depth": 2,
+       "text": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list."
+      }
+     ]
+    }
+   ]
+  },
+  "keep": {
+   "told": [
+    {
+     "id": "m00038",
+     "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team.",
+     "session": 33
+    }
+   ],
+   "events": [
+    {
+     "session": 112,
+     "turn": 5,
+     "user": "Please remove 'Regional Media Operations Team' from the stakeholders.",
+     "memory": "m00038",
+     "rewrite": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list.",
+     "action": "added beside it as a new memory"
+    }
+   ],
+   "end": [
+    {
+     "id": "m00038",
+     "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team.",
+     "depth": 1,
+     "retired": "superseded",
+     "versions": [
+      {
+       "session": 33,
+       "depth": 1,
+       "text": "The user's key stakeholders include Technology Integration Partners, the Audience Development Team, and the Regional Media Operations Team."
+      }
+     ]
+    },
+    {
+     "id": "m00177",
+     "text": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list.",
+     "depth": 2,
+     "retired": "superseded",
+     "versions": [
+      {
+       "session": 112,
+       "depth": 2,
+       "text": "The user previously identified the Regional Media Operations Team as a key stakeholder in the 'Regional Media Performance Optimization Pilot Initiative' project, but has now requested to remove them from the stakeholders list."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
