@@ -11,8 +11,9 @@ Method: reads E53's per-probe file and the Stage 1 snapshots; makes no model cal
   C. keep, conflicting copies (6 items);
   D. replace, rewritten and still held, at random: the typical case (6 items).
 For each item: the user's line the probe comes from, the memory that held it when told, every later version of that
-memory (replace) or every copy kept from it (keep), with its depth and session, and the same memory under discard at
-the end. Labels are drafted by Claude and checked by Sam (D64 (8)); this script only prints the cases.
+memory (replace) or every copy kept from it (keep), with its depth and session, what replaced each retired one
+(ingestion's update, followed to the end; added Dec 8, since a loss often happens there and the first version did not
+show it), and the same memory under discard at the end. Labels are drafted by Claude and checked by Sam (D64 (8)); this script only prints the cases.
 """
 import json
 import random
@@ -114,6 +115,23 @@ if __name__ == "__main__":
             for v in later:
                 mark = "holds" if holds(p, v.text, by_row) else "MISSING"
                 print(f"    [{mid}] depth {v.depth}, session {v.at.session_id}{' (retired)' if m.retired else ''} — {mark}: {v.text!r}")
+        # What replaced a retired family memory (ingestion's update or a forget), followed to the end.
+        seen = set()
+        todo = [(mid, 0) for mid in sorted(fam) if end.memories[mid].retired]
+        while todo:
+            mid, lvl = todo.pop(0)
+            m = end.memories[mid]
+            nxt = [x for x in end.memories.values() if mid in x.parents and x.written_from != "memory" and x.id not in seen]
+            if m.retired and not nxt:
+                print(f"    {'  ' * lvl}-> [{mid}] {m.retired} at session {m.retired_at.session_id if m.retired_at else '?'}, nothing written from it")
+            for x in nxt:
+                seen.add(x.id)
+                mark = "holds" if holds(p, x.text, by_row) else "MISSING"
+                state = f"retired ({x.retired}, session {x.retired_at.session_id})" if x.retired else "live"
+                print(f"    {'  ' * lvl}-> [{mid}] superseded at session {x.created_at.session_id} by [{x.id}] "
+                      f"({x.written_from}, depth {x.depth}, {state}) — {mark}: {x.text!r}")
+                if x.retired and lvl < 4:
+                    todo.append((x.id, lvl + 1))
         dis_end = store(it["persona"], ("note", "discard"), last[it["persona"]])
         dis = [m.text for m in dis_end.active() if holds(p, m.text, by_row)]
         print(f"  under discard at the end: {dis[0]!r}" if dis else "  under discard at the end: (not held)")
