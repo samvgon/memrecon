@@ -80,6 +80,42 @@ class BudgetExceeded(ModelCallError):
     """Recorded spending has reached MEMRECON_BUDGET_USD; no more paid calls."""
 
 
+class ServerDegenerate(RuntimeError):
+    """A server keeps returning cut-off or degenerate output (Dec 8: "3333..." until the limit); the run stops.
+
+    Deliberately not a ModelCallError, so no step's retry loop catches it: the job ends at once, and its
+    finished units stay on disk for a resume once the server is restarted
+    (notes/2026-12-08-agent-server-degenerate.md).
+    """
+
+
+GUARD_CUTOFFS = int(os.environ.get("MEMRECON_GUARD_CUTOFFS", "10"))  # fresh calls in a row cut off at the limit
+GUARD_REPEATS = int(os.environ.get("MEMRECON_GUARD_REPEATS", "3"))  # fresh calls in a row of one or two repeated characters
+_guard = {}  # role -> {"cut": n, "repeat": n}
+
+
+def _degenerate(text: str) -> bool:
+    """Long output made of at most three distinct characters (e.g. "3333...")."""
+    t = "".join(text.split())
+    return len(t) >= 200 and len(set(t)) <= 3
+
+
+def _watch(role: str, cut_off: bool, text: str, path) -> None:
+    """Count fresh calls in a row that were cut off, or degenerate; stop the run past the limits."""
+    g = _guard.setdefault(role, {"cut": 0, "repeat": 0})
+    if not cut_off and not _degenerate(text):
+        g["cut"] = g["repeat"] = 0
+        return
+    g["cut"] = g["cut"] + 1 if cut_off else 0
+    g["repeat"] = g["repeat"] + 1 if _degenerate(text) else 0
+    if g["cut"] >= GUARD_CUTOFFS or g["repeat"] >= GUARD_REPEATS:
+        raise ServerDegenerate(
+            f"the {role} server returned {g['cut']} cut-off and {g['repeat']} degenerate answers in a row "
+            f"(last raw response: {path}). Stopping. Restart it (scripts/serve.sh stop {role}; scripts/serve.sh {role}), "
+            f"check one fresh call, then rerun the same command to resume."
+        )
+
+
 class OutputTruncated(ModelCallError):
     """The model stopped at the output limit (max_tokens); the answer is incomplete.
 
@@ -503,6 +539,8 @@ class ModelClient:
                 f"(the text may be hidden, but the tokens are billed); raw response saved at {path}"
             )
         content = (message.get("content") or "").strip()
+        if not cached:
+            _watch(self.ep.role, choice.get("finish_reason") == "length", content, path)
         if choice.get("finish_reason") == "length":
             limit = record.get("request", {}).get("max_tokens")
             raise OutputTruncated(
