@@ -1,0 +1,87 @@
+# Evidence E53
+script:       scripts/explore/E53_stage1_fidelity.py
+run at:       2026-12-08T00:31:19-08:00
+memrecon:     7d7c318 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed (D63); answer key build_answer_key.py (frozen extractor D48 + split D49); grader after D62; analysis D64
+
+0. RUNS AND ANSWER KEY
+  academic_researcher: 158 sessions; key rows 332; sessions with no rows (records left out) 1; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  business_executive: 145 sessions; key rows 371; sessions with no rows (records left out) 1; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  content_writer: 151 sessions; key rows 337; sessions with no rows (records left out) 2; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  creative_designer: 147 sessions; key rows 349; sessions with no rows (records left out) 2; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  marketing_manager: 156 sessions; key rows 371; sessions with no rows (records left out) 3; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  software_engineer: 163 sessions; key rows 355; sessions with no rows (records left out) 1; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+  startup_founder: 155 sessions; key rows 369; sessions with no rows (records left out) 2; runs note/discard run_1, note/replace run_1, note/keep run_1, log/none run_1
+
+1. PROBES (code-graded, true at the end)
+  1449 probes; by persona: academic_researcher 190, business_executive 233, content_writer 185, creative_designer 175, marketing_manager 239, software_engineer 199, startup_founder 228
+  by kind: item 656, number 302, date 242, name 181, title 68
+
+2. HELD WHEN TOLD AND AT THE END (D64 (3): any live memory)
+  note/discard  when told 1367 of 1449  94.3%;  at the end 1257  86.7%;  of those held when told, at the end 1252 of 1367  91.6%;  rewritten at least once 0
+        number at the end  94.0% of  302
+        date   at the end  91.7% of  242
+        name   at the end  86.7% of  181
+        title  at the end  89.7% of   68
+        item   at the end  81.2% of  656
+  note/replace  when told 1367 of 1449  94.3%;  at the end 1096  75.6%;  of those held when told, at the end 1090 of 1367  79.7%;  rewritten at least once 511
+        number at the end  80.8% of  302
+        date   at the end  79.8% of  242
+        name   at the end  80.1% of  181
+        title  at the end  75.0% of   68
+        item   at the end  70.6% of  656
+  note/keep     when told 1367 of 1449  94.3%;  at the end 1254  86.5%;  of those held when told, at the end 1248 of 1367  91.3%;  rewritten at least once 571
+        number at the end  93.7% of  302
+        date   at the end  88.4% of  242
+        name   at the end  91.7% of  181
+        title  at the end  91.2% of   68
+        item   at the end  80.6% of  656
+  log/none     when told 1387 of 1449  95.7%;  at the end 1387  95.7%;  of those held when told, at the end 1387 of 1387 100.0%;  rewritten at least once 0
+        number at the end  98.0% of  302
+        date   at the end  99.2% of  242
+        name   at the end  97.2% of  181
+        title  at the end  98.5% of   68
+        item   at the end  92.7% of  656
+
+3. PAIRED AGAINST DISCARD (D64 (5)); difference = condition minus discard, share held at the end
+  note/replace all probes (n=1449): discard  86.7%, replace  75.6%, difference -11.1 points, 95% interval [-15.1, -6.8] (bootstrap over personas); only discard 200, only replace 39, sign test p = 2.95e-27
+  note/replace rewritten in this condition (n=511): discard  87.9%, replace  58.5%, difference -29.4 points, 95% interval [-41.3, -17.4] (bootstrap over personas); only discard 167, only replace 17, sign test p = 3.78e-32
+        per persona (points): academic_researcher -17.9, business_executive -1.3, content_writer -11.4, creative_designer -8.6, marketing_manager -7.9, software_engineer -15.1, startup_founder -17.1
+  note/keep    all probes (n=1449): discard  86.7%, keep  86.5%, difference -0.2 points, 95% interval [-2.1, +2.1] (bootstrap over personas); only discard 51, only keep 48, sign test p = 0.841
+  note/keep    rewritten in this condition (n=571): discard  89.8%, keep  88.1%, difference -1.8 points, 95% interval [-6.8, +4.0] (bootstrap over personas); only discard 33, only keep 23, sign test p = 0.229
+        per persona (points): academic_researcher -1.6, business_executive +5.6, content_writer -3.2, creative_designer +1.1, marketing_manager -0.4, software_engineer -1.0, startup_founder -2.6
+  log/none    all probes (n=1449): discard  86.7%, log  95.7%, difference +9.0 points, 95% interval [+5.8, +12.9] (bootstrap over personas); only discard 35, only log 165, sign test p = 2.21e-21
+        per persona (points): academic_researcher +7.4, business_executive +11.2, content_writer +2.2, creative_designer +20.6, marketing_manager +5.4, software_engineer +8.5, startup_founder +8.8
+
+4. BY DEPTH OF THE PROBE'S FAMILY AT THE END (D64 (6); groups under 30 probes merged into the group below)
+  note/discard probes held when told 1367; per depth before merging: 1: 1123, 2: 140, 3: 73, 4+: 31
+        depth 1    n=1123  held at the end  90.7%;  same probes under discard  90.7%;  rewritten 0
+        depth 2    n= 140  held at the end  97.1%;  same probes under discard  97.1%;  rewritten 0
+        depth 3    n=  73  held at the end  93.2%;  same probes under discard  93.2%;  rewritten 0
+        depth 4+   n=  31  held at the end  96.8%;  same probes under discard  96.8%;  rewritten 0
+  note/replace probes held when told 1367; per depth before merging: 1: 608, 2: 389, 3: 173, 4+: 197
+        depth 1    n= 608  held at the end  93.6%;  same probes under discard  92.8%;  rewritten 15
+        depth 2    n= 389  held at the end  63.5%;  same probes under discard  87.4%;  rewritten 319
+        depth 3    n= 173  held at the end  78.6%;  same probes under discard  93.1%;  rewritten 91
+        depth 4+   n= 197  held at the end  70.1%;  same probes under discard  92.9%;  rewritten 86
+  note/keep    probes held when told 1367; per depth before merging: 1: 657, 2: 331, 3: 177, 4+: 202
+        depth 1    n= 657  held at the end  94.5%;  same probes under discard  91.8%;  rewritten 43
+        depth 2    n= 331  held at the end  83.7%;  same probes under discard  88.8%;  rewritten 297
+        depth 3    n= 177  held at the end  89.8%;  same probes under discard  91.5%;  rewritten 116
+        depth 4+   n= 202  held at the end  94.6%;  same probes under discard  93.6%;  rewritten 115
+  ingestion loss (never held when told, outside the depth table): discard 82, replace 82, keep 82
+
+5. KEEP: CONFLICTING COPIES (D64 (4))
+  probes held at the end under keep 1254; with a live copy in the same family that does not hold it 42   3.3%
+  family size at the end (live copies), probes held when told: 0: 323, 1: 722, 2: 131, 3: 69, 4: 26, 5: 18, 6: 22, 7: 11, 8: 5, 9: 7, 10: 4, 11: 4, 12: 5, 13: 3, 14: 4, 15: 3, 16: 1, 19: 2, 20: 1, 21: 1, 22: 2, 23: 1, 32: 1, 33: 1
+
+6. STALE VALUES (D64 (7)): values that held once and were replaced or removed by the end, still found at the end
+  note/discard 122 of 302  40.4%
+  note/replace 131 of 302  43.4%
+  note/keep    126 of 302  41.7%
+  log/none    280 of 302  92.7%
+
+written: results/stage1/E53_c75993a3ed_probes.jsonl (one line per probe and condition, for the error analysis and E54)
