@@ -245,7 +245,7 @@ ul.take li{font-size:17px}
   <h2>What this does and doesn't show</h2>
   <div class="grid2">
     <div class="card"><div class="label">Limits</div><ul class="take" style="gap:6px"><li style="font-size:15px">One model (Qwen3.6-35B-A3B, 4-bit, local) and one dataset of simulated personas.</li>
-      <li style="font-size:15px">One main run at temperature 0; a fresh-call repeat run is in progress.</li>
+      <li style="font-size:15px">One main run at temperature 0. A repeat with every call made afresh reproduced 6 of 7 personas exactly (the server is deterministic when calls arrive in the same order); the seventh diverged, and the result held: replace −11.5, keep −1.0, log +9.4.</li>
       <li style="font-size:15px">The code grader can miss a detail reworded beyond its rules; the error sample checks how often.</li>
       <li style="font-size:15px">1.4% of test sessions have no answer key (the frozen extractor failed on them, 1.3% on development).</li></ul></div>
     <div class="card"><div class="label">Other numbers</div><table class="t">
