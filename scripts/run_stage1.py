@@ -30,6 +30,8 @@ ap.add_argument("--personas", nargs="*", default=None, help="default: all test p
 ap.add_argument("--arms", nargs="*", default=["note", "log"], choices=list(ARMS))
 ap.add_argument("--policies", nargs="*", default=None, help="note-arm policies to run (default: discard replace keep)")
 ap.add_argument("--pilot", type=int, default=0, help="pilot: only the first N sessions, development personas only")
+ap.add_argument("--seed", type=int, default=0, help="0: the main run. N > 0: every agent call is sent with request seed N, so none comes "
+                "from the cache (temperature stays 0; differences come from the server's nondeterminism, E37); its own config id")
 args = ap.parse_args()
 
 if args.pilot:
@@ -44,6 +46,8 @@ conditions = [(arm, pol) for arm in args.arms for pol in POLICIES[arm] if arm !=
 config = {"stage": "1", "arms": {a: ARMS[a] for a in args.arms}, "select_prompt": SELECT_PROMPT, "rewrite_prompt": REWRITE_PROMPT,
           "recall_k": RECALL_K, "recall_threshold": RECALL_THRESHOLD, "agent": endpoint("agent").model,
           "sessions": args.pilot or "all", "pilot": bool(args.pilot)}
+if args.seed:
+    config["seed"] = args.seed  # only when set, so the main run's config id is unchanged
 root = ROOT / "results" / "stage1" / config_id(config)
 root.mkdir(parents=True, exist_ok=True)
 (root / "config.json").write_text(json.dumps(config, indent=1, sort_keys=True))
@@ -57,7 +61,18 @@ def progress(msg):
         f.write(line + "\n")
 
 
-agent = model_client("agent")
+class Seeded:
+    """The agent client with a request seed on every call (a different cache key, so every call is made afresh)."""
+
+    def __init__(self, inner, seed):
+        self.inner, self.seed = inner, seed
+
+    def chat(self, messages, **kw):
+        kw.setdefault("seed", self.seed)
+        return self.inner.chat(messages, **kw)
+
+
+agent = model_client("agent") if not args.seed else Seeded(model_client("agent"), args.seed)
 embedder = Embedder()
 progress(f"Stage 1 config {root.name}: {len(personas)} personas, conditions {conditions}")
 summaries = []
@@ -74,7 +89,7 @@ for persona in personas:
             continue
         out = next_attempt(unit)
         progress(f"{persona} {arm}/{pol}: {len(sessions)} sessions -> {out.relative_to(ROOT)}")
-        summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1",
+        summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1" if not args.seed else f"stage1-seed{args.seed}",
                                     progress=progress, guard=lambda: wait_for_memory(say=progress)))
 
 cols = ["sessions", "turns_with_recall", "found", "selected", "rewrites", "unchanged", "written", "failures", "ingest_failures",

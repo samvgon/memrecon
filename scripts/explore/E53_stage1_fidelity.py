@@ -72,7 +72,7 @@ def stage1_config():
         f = p / "config.json"
         if p.is_dir() and f.exists():
             c = json.loads(f.read_text())
-            if not c.get("pilot") and c.get("sessions") == "all" and c.get("rewrite_prompt") == REWRITE_PROMPT \
+            if not c.get("pilot") and not c.get("seed") and c.get("sessions") == "all" and c.get("rewrite_prompt") == REWRITE_PROMPT \
                     and c.get("select_prompt") == SELECT_PROMPT and (p / "report.md").exists():
                 return p
     raise SystemExit("No finished full Stage 1 run with the current prompts.")
