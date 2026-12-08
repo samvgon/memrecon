@@ -63,8 +63,15 @@ for persona in test_personas():
     for arm, pol in CONDITIONS:
         out = cfg / "answers" / persona / f"{arm}_{pol}.jsonl"
         if out.exists():
-            say(f"{persona} {arm}/{pol}: already answered, skipped")
-            continue
+            rows = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines() if x.strip()]
+            if rows and all(r["answer"] is not None and None not in r["verdicts"] for r in rows):
+                say(f"{persona} {arm}/{pol}: already answered, skipped")
+                continue
+            n = 1  # incomplete: keep it as an attempt (D30) and answer again
+            while (old := out.with_name(f"{out.stem}.attempt{n}.jsonl")).exists():
+                n += 1
+            os.replace(out, old)
+            say(f"{persona} {arm}/{pol}: earlier file had unanswered or unjudged items, kept as {old.name}; answering again")
         runs = sorted((r for r in (cfg / persona / arm / pol).glob("run_*") if (r / "summary.json").exists()), key=lambda r: int(r.name[4:]))
         snap = last_snapshot(runs[-1])
         store = MemoryStore.load(snap)

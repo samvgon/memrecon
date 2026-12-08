@@ -211,6 +211,10 @@ State these openly in the reports. *Written by Claude, Oct 16 · Reviewed by Sam
 - Local open-weight models may behave differently from frontier models; a second model size or one frontier check is a stretch goal.
 - The code grader ties a detail to the detail it belongs to (D51, D62) but not to its record: an expense's item ("morning coffee") or a project's generic detail can be found in another record's memory (E41, R08). E40 found no false finds in 67 items, E41 one in 9 (R08) and E42 one in 39 (H12: "tonight", of a dinner expense, resolved to its date and found in a breakfast memory of that day), so the effect is small but not zero, and it is the same for every write policy. *(Claude, Nov 8 · review: pending)*
 
+*Written by Claude, Dec 8 · review: pending*
+
+- **The agent server failed overnight on Dec 8 (not a result).** When the Stage 1 answers and the seed 1 repeat run shared the agent server, it degenerated into repeating one character; everything both jobs produced is set aside and rerun one job at a time. The main Stage 1 run, which E53 reports, finished before and had no cut-off calls. Details: `notes/2026-12-08-agent-server-degenerate.md`.
+
 ## 8. Course references to cite
 
 *Written by Claude, Oct 16 · review: pending (whole section).*
