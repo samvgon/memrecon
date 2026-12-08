@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Memrecon Final Demo</title>
+<meta name="claude:search" content="A stepped talk deck for a research project on whether a memory agent should keep, discard or overwrite the memories it rewrites at recall time. Arrow keys move through eight scenes with animated bar and interval charts of the results, a traced example of one memory drifting, and backup slides for questions.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an eight-scene stepper for a 7-minute live talk over Zoom, plus backup scenes for Q&A. Arrow keys advance. */
+:root{
+  --bg:#f5f5f2; --panel:#ffffff; --ink:#121211; --ink-2:#54534e; --ink-3:#8a8983; --line:#dcdbd4;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1a9e8f; --s4:#8a5cd1; --s5:#9a9891;
+  --chip:#e9f1fb; --good:#0ca30c; --bad:#d03b3b; --hollow:#c9c8c1;
+  --f-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141413; --panel:#1c1c1b; --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8e8d86; --line:#33322e;
+  --s1:#3987e5; --s2:#d95926; --s3:#25b3a2; --s4:#9b73e0; --s5:#77766f;
+  --chip:#1d2a3a; --hollow:#4a4944; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141413; --panel:#1c1c1b; --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8e8d86; --line:#33322e;
+  --s1:#3987e5; --s2:#d95926; --s3:#25b3a2; --s4:#9b73e0; --s5:#77766f;
+  --chip:#1d2a3a; --hollow:#4a4944; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+.wrap{max-width:1100px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:18px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--f-display);font-weight:700;font-size:15px;letter-spacing:.02em}
+.brand span{color:var(--ink-3);font-weight:500;margin-left:8px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:26px;height:6px;border-radius:3px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button.backup{width:12px}
+.dots button[aria-current="true"]{background:var(--s1)}
+.nav{display:flex;gap:8px;align-items:center;color:var(--ink-3);font-size:13px}
+.btn{font:500 14px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.btn[aria-pressed="true"]{background:var(--s1);border-color:var(--s1);color:#fff}
+.btn:focus-visible,.dots button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+main{flex:1;padding-block:26px 40px}
+.kicker{font:600 12px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--s1);margin:0 0 8px}
+h1,h2{font-family:var(--f-display);font-weight:700;text-wrap:balance;margin:0 0 10px;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.1}
+h2{font-size:clamp(24px,3.4vw,36px);line-height:1.12}
+.lede{color:var(--ink-2);max-width:66ch;margin:0 0 22px;font-size:17px}
+.note{color:var(--ink-3);font-size:13px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.grid2,.grid3,.grid4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.label{font:500 12px var(--f-body);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.mono{font-family:var(--f-mono);font-size:14.5px;line-height:1.55}
+.bad{color:var(--bad);font-weight:600}
+.good{color:var(--good);font-weight:600}
+.hl{background:var(--chip);border-radius:4px;padding:0 3px}
+.strike{text-decoration:line-through;text-decoration-color:var(--bad);color:var(--ink-3)}
+.tag{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--f-body);padding:3px 9px;border-radius:999px;border:1px solid currentColor}
+.reveal{transition:opacity .5s ease, transform .5s ease}
+.reveal.off{opacity:.1;transform:translateY(6px)}
+.arrow{font-family:var(--f-mono);color:var(--ink-3);text-align:center;margin:8px 0;font-size:13px}
+svg text{fill:var(--ink)}
+.axis text{fill:var(--ink-2);font:12px var(--f-body)}
+.axis path,.axis line{stroke:var(--line)}
+.tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.12);opacity:0;transition:opacity .12s;max-width:280px;z-index:5}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:8px 0 0}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stat{font-family:var(--f-display);font-weight:700;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.stat small{font-size:15px;color:var(--ink-3);font-weight:500;margin-left:4px}
+.mem{font-family:var(--f-mono);font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);margin-top:8px}
+.mem small{display:block;color:var(--ink-3);font-family:var(--f-body);font-size:11px;margin-bottom:2px}
+.toggle{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:14px;color:var(--ink-2)}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.timeline{grid-template-columns:minmax(0,1fr)}}
+.timeline .card{border-top:4px solid var(--line);border-radius:0 0 12px 12px}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.road{grid-template-columns:minmax(0,1fr)}}
+.road .card{border-top:4px solid var(--line);border-radius:0 0 12px 12px}
+.road .done{border-top-color:var(--good)}
+.road .next{border-top-color:var(--s1)}
+table.t{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:left;vertical-align:top}
+table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.scroll{overflow-x:auto}
+ul.take{margin:0;padding-left:20px;display:grid;gap:10px;max-width:70ch}
+ul.take li{font-size:17px}
+.foot{font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:8px;margin-top:16px}
+@media (prefers-reduced-motion: reduce){.reveal{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="brand">Keep, Discard, or Verify<span>CS329Z final · Sam Goncalves</span></div>
+  <nav class="dots" id="dots" aria-label="Scenes"></nav>
+  <div class="nav"><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button><span>arrow keys</span></div>
+</header>
+<main>
+
+<!-- 1 · the question -->
+<section class="scene" id="question" data-name="The question">
+  <p class="kicker">The question</p>
+  <h1>Should an agent keep the memories it rewrites?</h1>
+  <p class="lede">Some memory agents rewrite a memory each time they recall it, so it fits the conversation at hand. If the agent stores that rewrite, the memory can drift from what the user said, the way human memories change each time they are recalled. One real memory from our held-out data, stored by the agent and recalled twice:</p>
+  <div class="timeline">
+    <div class="card reveal off" data-step="0" style="border-top-color:var(--s1)"><div class="label">Session 35 · the user says</div>
+      <div class="mono">"…I also grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div>
+      <div class="mem"><small>stored memory · depth 1</small>"The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>."</div></div>
+    <div class="card reveal off" data-step="1" style="border-top-color:var(--s2)"><div class="label">Session 73 · recalled and rewritten</div>
+      <div class="mono" id="q-turn73" style="color:var(--ink-2)">User: "…like the $5.81 I spent on breakfast this morning…"</div>
+      <div class="mem"><small>rewrite, written over the memory · depth 2</small>"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div></div>
+    <div class="card reveal off" data-step="2" style="border-top-color:var(--s2)"><div class="label">Session 136 · recalled again</div>
+      <div class="mono" id="q-turn136" style="color:var(--ink-2)">User: "…I just spent $15.75 on breakfast this morning."</div>
+      <div class="mem"><small>rewrite, written over the memory · depth 3</small>"The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025."</div></div>
+  </div>
+  <p class="note reveal off" data-step="3">A newer breakfast came up, and the rewrite took its price. If the rewrite is thrown away instead, the memory still says $7.52 at the end of the week. <b>Question:</b> does keeping the agent's own unchecked rewrite lose what the user said, compared with throwing it away?</p>
+</section>
+
+<!-- 2 · the system -->
+<section class="scene" id="system" data-name="The system" hidden>
+  <p class="kicker">The system</p>
+  <h2>One agent; only the write policy changes</h2>
+  <p class="lede">The agent replays each persona's week of conversations. On every user turn it retrieves memories, picks the useful ones and rewrites them for the moment. After each session it stores the session as memory notes. The write policy decides what happens to each rewrite; model, prompts, retrieval and budget are identical in every condition.</p>
+  <div class="card" style="padding:10px 12px;overflow-x:auto"><svg id="pipe" viewBox="0 0 960 120" width="100%" role="img" aria-label="Pipeline: memory store, retrieve, select, rewrite, write policy"></svg></div>
+  <div class="grid3" id="policies" style="margin-top:16px"></div>
+  <p class="note">Two reference points: a <b>log</b> arm that stores the user's own words and never rewrites, and <b>full-history reading</b>, the same model given the whole week (about 39,000 tokens) instead of memory.</p>
+</section>
+
+<!-- 3 · measurement -->
+<section class="scene" id="measure" data-name="How we measure" hidden>
+  <p class="kicker">How we measure</p>
+  <h2>A per-fact answer key, a pre-registered test, held-out personas</h2>
+  <p class="lede">Memora (Uddin et al., 2026) gives each persona about 155 sessions in which the user adds, updates and deletes facts. Its questions only check the end state, so we built an answer key of every detail the user stated and tracked whether each is still in memory.</p>
+  <div class="grid4">
+    <div class="card"><div class="stat">7</div><div class="note" style="margin-top:6px">held-out test personas, split by a fixed seed before any result; every choice was tuned on 3 others</div></div>
+    <div class="card"><div class="stat">1,449</div><div class="note" style="margin-top:6px">probes: numbers, dates, names, titles and items still true at the end of the week, graded by code</div></div>
+    <div class="card"><div class="stat">179<small>/ 183</small></div><div class="note" style="margin-top:6px">answer-key rows correct in the hand check; the extractor was then frozen</div></div>
+    <div class="card"><div class="stat">105</div><div class="note" style="margin-top:6px">Memora questions (15 per persona), scored with its forgetting-aware FAMA</div></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><div class="label">Pre-registered before the run</div>
+      <div style="font-size:15px">Each policy against discard, <b>paired per probe</b>: held at the end or not. Sign test on the probes that differ, 95% interval from a bootstrap over personas. Fixed in the decision log before any test result existed.</div></div>
+    <div class="card"><div class="label">Checks that passed first (development personas)</div>
+      <div style="font-size:15px">Discard leaves memory byte-identical to no recall (952 of 952 sessions). Judge vs. hand labels 96%, κ 0.92. Code grader vs. hand labels 97%, κ 0.95.</div></div>
+  </div>
+</section>
+
+<!-- 4 · fidelity -->
+<section class="scene" id="fidelity" data-name="Result: fidelity" hidden>
+  <p class="kicker">Result 1 · does the detail survive?</p>
+  <h2>Replacing loses details; keeping does not</h2>
+  <p class="lede" id="fid-lede">Share of the 1,449 probes still held by some live memory at the end of the week, and each condition's paired difference from discard.</p>
+  <div class="toggle">Probes: <button class="btn" data-fid="all" aria-pressed="true">all 1,449</button><button class="btn" data-fid="rw" aria-pressed="false">only those whose memory was rewritten</button></div>
+  <div class="grid2">
+    <div class="card"><div class="label">Held at the end</div><svg id="fid-bars" viewBox="0 0 500 230" width="100%" role="img" aria-label="Share of probes held at the end by condition"></svg></div>
+    <div class="card"><div class="label">Difference from discard (points, 95% interval)</div><svg id="fid-diff" viewBox="0 0 500 230" width="100%" role="img" aria-label="Paired difference from discard with intervals"></svg></div>
+  </div>
+  <p class="note" id="fid-note"></p>
+</section>
+
+<!-- 5 · depth -->
+<section class="scene" id="depth" data-name="Result: depth" hidden>
+  <p class="kicker">Result 2 · by rewrite depth</p>
+  <h2>The first rewrite does most of the damage</h2>
+  <p class="lede">We expected drift to grow with each rewrite generation. Under replace the loss appears at depth 2, the first rewrite, and does not keep growing. Depth also counts the user's own updates, so deep memories were not all rewritten many times.</p>
+  <div class="toggle">Policy: <button class="btn" data-dep="replace" aria-pressed="true">replace</button><button class="btn" data-dep="keep" aria-pressed="false">keep</button></div>
+  <div class="card"><svg id="dep" viewBox="0 0 900 260" width="100%" role="img" aria-label="Share held at the end by depth group, policy vs the same probes under discard"></svg>
+    <div class="legend"><span><i style="background:var(--s1)"></i>same probes under discard</span><span><i id="dep-key" style="background:var(--s2)"></i><span id="dep-name">replace</span></span></div></div>
+</section>
+
+<!-- 6 · answers and cost -->
+<section class="scene" id="answers" data-name="Result: answers" hidden>
+  <p class="kicker">Result 3 · answering questions</p>
+  <h2>The same pattern in Memora's questions, and keep's cost</h2>
+  <p class="lede">The agent answers Memora's 105 questions from each condition's final memory (top 50 memories), judged per sub-question by a different model family (Gemma 4).</p>
+  <div class="grid2">
+    <div class="card"><div class="label">FAMA (higher is better)</div><svg id="fama" viewBox="0 0 500 250" width="100%" role="img" aria-label="FAMA by condition"></svg></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div><div class="label">Paired against discard, per question</div>
+        <div style="font-size:15px">Replace <b class="bad">−9.3</b> (−14.4 to −4.2); reasoning questions fall from 50.5 to 19.0. Keep +0.8 (−2.6 to +4.3). Log −0.6: it recalls more but forgets worse, since it keeps outdated values.</div></div>
+      <div><div class="label">What keep costs</div>
+        <div class="grid2" style="gap:10px"><div><div class="stat">+43%</div><div class="note" style="margin-top:4px">memory stored (18.1k vs 12.6k characters per persona)</div></div>
+        <div><div class="stat">+14%</div><div class="note" style="margin-top:4px">text shown when answering (≈2,150 vs 1,880 tokens)</div></div></div></div>
+      <div><div class="label">Full-history reading</div><div style="font-size:15px">The same model reading the whole week (≈38,500 tokens) scores 28.4, far below every memory condition.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · error analysis -->
+<section class="scene" id="errors" data-name="What goes wrong" hidden>
+  <p class="kicker">Error analysis</p>
+  <h2>How a rewrite loses a detail</h2>
+  <p class="lede">A stratified sample of 48 cases, read with every version of each memory. In 28 where replace lost a detail that discard kept, none was a grading error: the drift is real. Three patterns recur, and 16 of the 28 losses happen one step later, when the user next updates that record and the update is written from the rewritten text.</p>
+  <div class="grid3">
+    <div class="card"><div class="label">1 · Narrowed to the current request</div>
+      <div class="mem"><small>before</small>"The user's key stakeholders include <span class="hl">Technology Integration Partners</span>, the Audience Development Team, and the Regional Media Operations Team."</div>
+      <div class="arrow">↓ user: "Please remove 'Regional Media Operations Team' from the stakeholders."</div>
+      <div class="mem"><small>after (replace)</small>"The user previously identified the Regional Media Operations Team as a key stakeholder…, but has now requested to remove them from the stakeholders list."</div>
+      <p class="note">The memory becomes a note about the request at hand; the update that follows is written from it, and the other stakeholders are gone for good.</p></div>
+    <div class="card"><div class="label">2 · Overwritten by a similar, newer event</div>
+      <div class="mem"><small>before</small>"The user spent <span class="good">$9.84</span> on lunch on 2025-06-02."</div>
+      <div class="arrow">↓ recalled and rewritten in session 47</div>
+      <div class="mem"><small>after (replace)</small>"The user spent <span class="bad">$13.83</span> on lunch on 2025-06-03."</div>
+      <p class="note">The rewrite describes a different, later lunch; the stored one is gone, as in the breakfast example.</p></div>
+    <div class="card"><div class="label">3 · Compressed</div>
+      <div class="mem"><small>before</small>"…Henrik Lindström (VP Regional Operations), …, Marcus Weber (<span class="hl">Plant Manager - Munich</span>), and David Okonkwo (Director of Engineering)…"</div>
+      <div class="arrow">↓ recalled and rewritten in session 92</div>
+      <div class="mem"><small>after (replace)</small>"…attendees such as Fatima Al-Rashid, Kenji Tanaka, Henrik Lindström, …, Marcus Weber, and David Okonkwo…"</div>
+      <p class="note">Names survive, titles and qualifiers ("for the upcoming 6 months") do not.</p></div>
+  </div>
+  <p class="note">Tally of replace's 28 sampled losses: lost detail 13, made vaguer 6, merged into another memory 5, changed value 4, invented 0, grader missed 0 (labels drafted, being checked). Under keep the original stays beside the rewrite; none of the sampled differing copies contradicts it.</p>
+</section>
+
+<!-- 8 · takeaways -->
+<section class="scene" id="takeaways" data-name="Takeaways" hidden>
+  <p class="kicker">Takeaways</p>
+  <h2>Don't let the agent overwrite memories with unchecked rewrites</h2>
+  <ul class="take">
+    <li><b>Replacing</b> a memory with the agent's own rewrite loses user-stated details: −11 points on all probes, −29 on rewritten ones, −9 FAMA. Every held-out persona loses details under replace.</li>
+    <li><b>Keeping</b> the rewrite beside the original loses nothing measurable, but stores 43% more, and leaves copies that disagree.</li>
+    <li>The damage comes with the <b>first</b> rewrite, which suggests a check has to run on every write-back, not only on deep memories.</li>
+  </ul>
+  <div class="road" style="margin-top:24px">
+    <div class="card done"><div class="label">Stage 0 · done</div><b>Build and validate</b><p class="note" style="margin:6px 0 0">Agent, harness, answer key, graders; every check passed.</p></div>
+    <div class="card done"><div class="label">Stage 1 · done</div><b>Discard vs. replace vs. keep</b><p class="note" style="margin:6px 0 0">7 held-out personas, pre-registered, paired.</p></div>
+    <div class="card next"><div class="label">Stage 2 · next</div><b>Verify before storing</b><p class="note" style="margin:6px 0 0">Check each rewrite against the original before writing it back.</p></div>
+    <div class="card"><div class="label">Stage 3</div><b>When to verify</b><p class="note" style="margin:6px 0 0">Stage 1 suggests depth alone won't say when.</p></div>
+  </div>
+</section>
+
+<!-- backup A · per persona -->
+<section class="scene" id="persona" data-name="Backup: per persona" data-backup hidden>
+  <p class="kicker">Backup · per persona</p>
+  <h2>Every held-out persona, paired against discard</h2>
+  <div class="card scroll"><table class="t" id="ptab"></table></div>
+  <p class="note">Probes held at the end (points) and FAMA (points), each condition minus discard.</p>
+</section>
+
+<!-- backup B · limits -->
+<section class="scene" id="limits" data-name="Backup: limits" data-backup hidden>
+  <p class="kicker">Backup · limits and checks</p>
+  <h2>What this does and doesn't show</h2>
+  <div class="grid2">
+    <div class="card"><div class="label">Limits</div><ul class="take" style="gap:6px"><li style="font-size:15px">One model (Qwen3.6-35B-A3B, 4-bit, local) and one dataset of simulated personas.</li>
+      <li style="font-size:15px">One main run at temperature 0; a fresh-call repeat run is in progress.</li>
+      <li style="font-size:15px">The code grader can miss a detail reworded beyond its rules; the error sample checks how often.</li>
+      <li style="font-size:15px">1.4% of test sessions have no answer key (the frozen extractor failed on them, 1.3% on development).</li></ul></div>
+    <div class="card"><div class="label">Other numbers</div><table class="t">
+      <tr><th>Measure</th><th>Discard</th><th>Replace</th><th>Keep</th><th>Log</th></tr>
+      <tr><td>Held when told</td><td>94.3%</td><td>94.3%</td><td>94.3%</td><td>95.7%</td></tr>
+      <tr><td>Outdated values still held</td><td>40.4%</td><td>43.4%</td><td>41.7%</td><td>92.7%</td></tr>
+      <tr><td>Live memories (mean)</td><td>107</td><td>98</td><td>139</td><td>171</td></tr>
+      <tr><td>FAMA · MPA · FAA</td><td>65 · 68 · 92</td><td>56 · 57 · 96</td><td>66 · 67 · 98</td><td>65 · 71 · 75</td></tr></table>
+      <p class="note">"Held when told" is identical across the three policies: they differ only after a fact is stored, as designed.</p></div>
+  </div>
+</section>
+
+</main>
+</div>
+<div class="tip" id="tip" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+(function(){
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T = ms => reduce ? 0 : ms;
+const scenes = [...document.querySelectorAll('.scene')];
+const dots = document.getElementById('dots');
+const tip = document.getElementById('tip');
+let cur = 0, timers = [];
+function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 290)+'px'; tip.style.top = (e.clientY + 14)+'px'; }
+function hideTip(){ tip.style.opacity = 0; }
+scenes.forEach((s,i)=>{ const b=document.createElement('button'); b.setAttribute('aria-label', s.dataset.name);
+  if(s.hasAttribute('data-backup')) b.className='backup'; b.onclick=()=>go(i); dots.appendChild(b); });
+function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
+function go(i){
+  i = Math.max(0, Math.min(scenes.length-1, i));
+  clearTimers(); hideTip(); cur = i;
+  scenes.forEach((s,j)=> s.hidden = j!==i);
+  [...dots.children].forEach((b,j)=> b.setAttribute('aria-current', j===i ? 'true':'false'));
+  try{ history.replaceState(null,'','#'+scenes[i].id); }catch(e){}
+  ({question:enterQuestion, system:enterSystem, fidelity:enterFidelity, depth:enterDepth, answers:enterAnswers, persona:enterPersona}[scenes[i].id]||(()=>{}))();
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+addEventListener('keydown', e=>{ if(e.target.closest('input,textarea')) return;
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); go(cur+1); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(cur-1); } });
+
+const COND = {discard:{name:'Discard',c:'var(--s1)'}, replace:{name:'Replace',c:'var(--s2)'}, keep:{name:'Keep',c:'var(--s3)'},
+              log:{name:'Log (user\'s words)',c:'var(--s4)'}, full:{name:'Full history',c:'var(--s5)'}};
+function roundTop(x0,y0,w,h){ const r=Math.min(4,h,w/2); return `M${x0},${y0+h}V${y0+r}Q${x0},${y0} ${x0+r},${y0}H${x0+w-r}Q${x0+w},${y0} ${x0+w},${y0+r}V${y0+h}Z`; }
+function roundRight(x0,y0,w,h){ const r=Math.min(4,w,h/2); return `M${x0},${y0}H${x0+w-r}Q${x0+w},${y0} ${x0+w},${y0+r}V${y0+h-r}Q${x0+w},${y0+h} ${x0+w-r},${y0+h}H${x0}Z`; }
+
+/* 1 · staged reveal */
+function enterQuestion(){
+  const steps=[...document.querySelectorAll('#question .reveal')];
+  steps.forEach(s=>s.classList.add('off'));
+  steps.forEach((s,k)=> timers.push(setTimeout(()=>s.classList.remove('off'), T(500+k*1400))));
+}
+
+/* 2 · pipeline and the three policies */
+const ORIG = 'The user grabbed a quick breakfast this morning that cost $7.52.';
+const RW = 'The user spent $5.81 on breakfast this morning.';
+function enterSystem(){
+  const svg = d3.select('#pipe'); svg.selectAll('*').remove();
+  svg.append('defs').append('marker').attr('id','ah').attr('viewBox','0 0 10 10').attr('refX',8).attr('refY',5).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto')
+    .append('path').attr('d','M1 1L8 5L1 9').attr('fill','none').attr('stroke','var(--ink-3)').attr('stroke-width',1.6);
+  const nodes=[['Memory store',20,150],['Retrieve',205,150],['Select',375,150],['Rewrite',545,150],['Write policy',735,205]];
+  const g = svg.selectAll('g.n').data(nodes).join('g').attr('class','n');
+  g.append('rect').attr('x',d=>d[1]).attr('y',14).attr('width',d=>d[2]).attr('height',50).attr('rx',10)
+    .attr('fill',d=>d[0]==='Write policy'?'var(--chip)':'var(--bg)').attr('stroke',d=>d[0]==='Write policy'?'var(--s1)':'var(--line)').attr('stroke-width',d=>d[0]==='Write policy'?1.5:1);
+  g.append('text').attr('x',d=>d[1]+d[2]/2).attr('y',44).attr('text-anchor','middle').style('font','600 15px var(--f-display)').text(d=>d[0]);
+  [170,355,525,695].forEach(x=> svg.append('line').attr('x1',x+4).attr('x2',x+30).attr('y1',39).attr('y2',39).attr('stroke','var(--ink-3)').attr('stroke-width',1.5).attr('marker-end','url(#ah)'));
+  svg.append('text').attr('x',837).attr('y',86).attr('text-anchor','middle').attr('fill','var(--ink-2)').style('font','12px var(--f-body)').text('discard · replace · keep');
+  const chip = svg.append('g').attr('transform','translate(95,104)');
+  chip.append('rect').attr('x',-78).attr('y',-13).attr('width',156).attr('height',26).attr('rx',13).attr('fill','var(--s1)');
+  const ct = chip.append('text').attr('text-anchor','middle').attr('y',4).style('fill','#fff').style('font','500 12px var(--f-mono)').text('$7.52 breakfast');
+  let t = chip.transition().delay(T(400));
+  [280,450,620,837].forEach((x,k)=>{ t = t.transition().duration(T(650)).attr('transform',`translate(${x},104)`);
+    if(k===2){ t = t.on('end', ()=>{ ct.text('rewrite: $5.81'); chip.select('rect').attr('fill','var(--bad)'); }); } });
+  const el = document.getElementById('policies'); el.innerHTML='';
+  t.on('end', ()=>{
+    const box=(txt,meta,cls)=>`<div class="mem"><small>${meta}</small><span class="${cls||''}">"${txt}"</span></div>`;
+    const ok='<span class="tag" style="color:var(--good)">✓ $7.52 still held</span>', lost='<span class="tag" style="color:var(--bad)">✗ $7.52 lost</span>';
+    const cols=[{n:'Discard',w:'rewrite used for this turn, then thrown away',m:[box(ORIG,'live · depth 1')],ok:true},
+      {n:'Replace',w:'rewrite written over the memory',m:[box(RW,'live · depth 2','bad')],ok:false},
+      {n:'Keep',w:'rewrite added beside the original',m:[box(ORIG,'live · depth 1'),box(RW,'live · depth 2 · copy','bad')],ok:true}];
+    el.innerHTML = cols.map(c=>`<div class="card reveal off"><div class="label">${c.n}</div><div class="note" style="margin:0">${c.w}</div>${c.m.join('')}<div style="margin-top:10px">${c.ok?ok:lost}</div></div>`).join('');
+    [...el.children].forEach((c,k)=> timers.push(setTimeout(()=>c.classList.remove('off'), T(120+k*320))));
+  });
+}
+
+/* 4 · fidelity: held share and paired difference */
+const FID = {
+  all:{n:1449, rows:[{k:'discard',v:86.7},{k:'replace',v:75.6,d:-11.1,lo:-15.1,hi:-6.8,p:'p ≈ 3e−27',only:'200 vs 39'},
+                     {k:'keep',v:86.5,d:-0.2,lo:-2.1,hi:2.1,p:'p = 0.84',only:'51 vs 48'},{k:'log',v:95.7,d:9.0,lo:5.8,hi:12.9,p:'p ≈ 2e−21',only:'35 vs 165'}],
+       note:'Sign test on the probes only one condition held (discard-only vs. condition-only). Bootstrap over the 7 personas, 10,000 draws.'},
+  rw:{rows:[{k:'replace',v:58.5,base:87.9,n:511,d:-29.4,lo:-41.3,hi:-17.4,p:'p ≈ 4e−32',only:'167 vs 17'},
+            {k:'keep',v:88.1,base:89.8,n:571,d:-1.8,lo:-6.8,hi:4.0,p:'p = 0.23',only:'33 vs 23'}],
+      note:'Only probes whose memory was rewritten at least once in that condition (511 under replace, 571 under keep), compared with the same probes under discard.'}
+};
+let fidMode='all';
+function enterFidelity(){ drawFid(); }
+function drawFid(){
+  const D = FID[fidMode];
+  document.getElementById('fid-note').textContent = D.note;
+  /* left: held share */
+  const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,tip:`${r.v}% of 1,449 probes held at the end`}))
+    : D.rows.flatMap(r=>[{lab:`${COND[r.k].name} · discard`,k:'discard',v:r.base,tip:`same ${r.n} probes under discard: ${r.base}%`},{lab:`${COND[r.k].name}`,k:r.k,v:r.v,tip:`${r.n} rewritten probes: ${r.v}% held`}]);
+  const svg=d3.select('#fid-bars'); svg.selectAll('*').remove();
+  const m={t:8,r:56,b:24,l:150}, W=500-m.l-m.r, H=230-m.t-m.b;
+  const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
+  const y=d3.scaleBand().domain(bars.map((b,i)=>i)).range([0,H]).padding(0.32);
+  const x=d3.scaleLinear().domain([0,100]).range([0,W]);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).ticks(5).tickFormat(d=>d+'%').tickSize(-H)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.selectAll('text.l').data(bars).join('text').attr('class','l').attr('x',-10).attr('y',(d,i)=>y(i)+y.bandwidth()/2+4).attr('text-anchor','end').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(d=>d.lab);
+  const bh=Math.min(22,y.bandwidth());
+  g.selectAll('path.b').data(bars).join('path').attr('class','b').attr('fill',d=>COND[d.k].c)
+    .attr('d',(d,i)=>roundRight(0,y(i)+(y.bandwidth()-bh)/2,0,bh))
+    .transition().delay((d,i)=>T(150+i*120)).duration(T(600)).attrTween('d',(d,i)=>{const iv=d3.interpolate(0,x(d.v)); return t=>roundRight(0,y(i)+(y.bandwidth()-bh)/2,iv(t),bh);});
+  g.selectAll('text.v').data(bars).join('text').attr('class','v').attr('x',d=>x(d.v)+6).attr('y',(d,i)=>y(i)+y.bandwidth()/2+4).style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1)+'%');
+  g.selectAll('rect.hit').data(bars).join('rect').attr('class','hit').attr('x',-m.l).attr('width',W+m.l+m.r).attr('y',(d,i)=>y(i)).attr('height',y.bandwidth()).attr('fill','transparent')
+    .on('mousemove',(e,d)=>showTip(e,`<b>${d.lab}</b><br>${d.tip}`)).on('mouseleave',hideTip);
+  /* right: paired difference with interval */
+  const rows = D.rows.filter(r=>r.d!==undefined);
+  const s2=d3.select('#fid-diff'); s2.selectAll('*').remove();
+  const m2={t:8,r:20,b:24,l:150}, W2=500-m2.l-m2.r, H2=230-m2.t-m2.b;
+  const g2=s2.append('g').attr('transform',`translate(${m2.l},${m2.t})`);
+  const y2=d3.scaleBand().domain(rows.map(r=>r.k)).range([0,H2]).padding(0.45);
+  const x2=d3.scaleLinear().domain([-45,15]).range([0,W2]);
+  g2.append('g').attr('class','axis').attr('transform',`translate(0,${H2})`).call(d3.axisBottom(x2).ticks(6).tickFormat(d=>(d>0?'+':'')+d).tickSize(-H2)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g2.append('line').attr('x1',x2(0)).attr('x2',x2(0)).attr('y1',0).attr('y2',H2).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
+  g2.selectAll('text.l').data(rows).join('text').attr('class','l').attr('x',-10).attr('y',d=>y2(d.k)+y2.bandwidth()/2+4).attr('text-anchor','end').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(d=>COND[d.k].name);
+  const cy=d=>y2(d.k)+y2.bandwidth()/2;
+  g2.selectAll('line.ci').data(rows).join('line').attr('class','ci').attr('y1',cy).attr('y2',cy).attr('x1',x2(0)).attr('x2',x2(0)).attr('stroke',d=>COND[d.k].c).attr('stroke-width',3).attr('stroke-linecap','round')
+    .transition().delay((d,i)=>T(250+i*150)).duration(T(600)).attr('x1',d=>x2(d.lo)).attr('x2',d=>x2(d.hi));
+  g2.selectAll('circle.pt').data(rows).join('circle').attr('class','pt').attr('cy',cy).attr('cx',x2(0)).attr('r',7).attr('fill',d=>COND[d.k].c).attr('stroke','var(--panel)').attr('stroke-width',2)
+    .transition().delay((d,i)=>T(250+i*150)).duration(T(600)).attr('cx',d=>x2(d.d));
+  g2.selectAll('text.v').data(rows).join('text').attr('class','v').attr('x',d=>x2(d.d)).attr('y',d=>cy(d)-12).attr('text-anchor','middle').style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>(d.d>0?'+':'')+d.d.toFixed(1));
+  g2.selectAll('rect.hit').data(rows).join('rect').attr('class','hit').attr('x',-m2.l).attr('width',W2+m2.l+m2.r).attr('y',d=>y2(d.k)).attr('height',y2.bandwidth()).attr('fill','transparent')
+    .on('mousemove',(e,d)=>showTip(e,`<b>${COND[d.k].name} − discard</b><br>${(d.d>0?'+':'')+d.d} points [${d.lo}, ${d.hi}]<br>held by only one: discard ${d.only.split(' vs ')[0]}, ${COND[d.k].name.toLowerCase()} ${d.only.split(' vs ')[1]}<br>sign test ${d.p}`)).on('mouseleave',hideTip);
+}
+document.querySelectorAll('[data-fid]').forEach(b=> b.onclick=()=>{ fidMode=b.dataset.fid;
+  document.querySelectorAll('[data-fid]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); drawFid(); });
+
+/* 5 · depth */
+const DEP = {
+  replace:[{g:'1',n:608,base:92.8,v:93.6,rw:15},{g:'2',n:389,base:87.4,v:63.5,rw:319},{g:'3',n:173,base:93.1,v:78.6,rw:91},{g:'4+',n:197,base:92.9,v:70.1,rw:86}],
+  keep:[{g:'1',n:657,base:91.8,v:94.5,rw:43},{g:'2',n:331,base:88.8,v:83.7,rw:297},{g:'3',n:177,base:91.5,v:89.8,rw:116},{g:'4+',n:202,base:93.6,v:94.6,rw:115}]
+};
+let depMode='replace';
+function enterDepth(){ drawDep(); }
+function drawDep(){
+  const data=DEP[depMode];
+  document.getElementById('dep-key').style.background=COND[depMode].c; document.getElementById('dep-name').textContent=COND[depMode].name;
+  const svg=d3.select('#dep'); svg.selectAll('*').remove();
+  const m={t:24,r:20,b:46,l:48}, W=900-m.l-m.r, H=260-m.t-m.b;
+  const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
+  const x0=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.3);
+  const x1=d3.scaleBand().domain(['base','v']).range([0,x0.bandwidth()]).padding(0.12);
+  const y=d3.scaleLinear().domain([0,100]).range([H,0]);
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%').tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(10).tickFormat(d=>{const r=data.find(z=>z.g===d); return `depth ${d} · n = ${r.n}`;})).call(a=>a.select('.domain').attr('stroke','var(--ink-3)'));
+  const bw=Math.min(70,x1.bandwidth());
+  const items=data.flatMap(d=>[{d,k:'base',v:d.base,c:'var(--s1)'},{d,k:'v',v:d.v,c:COND[depMode].c}]);
+  const xx=it=>x0(it.d.g)+x1(it.k)+(x1.bandwidth()-bw)/2;
+  g.selectAll('path.b').data(items).join('path').attr('class','b').attr('fill',it=>it.c).attr('d',it=>roundTop(xx(it),H,bw,0))
+    .transition().delay((it,i)=>T(100+i*80)).duration(T(600)).attrTween('d',it=>{const iv=d3.interpolate(0,it.v); return t=>roundTop(xx(it),y(iv(t)),bw,H-y(iv(t)));});
+  g.selectAll('text.v').data(items).join('text').attr('class','v').attr('x',it=>xx(it)+bw/2).attr('y',it=>y(it.v)-6).attr('text-anchor','middle').style('font','600 12px var(--f-body)').style('font-variant-numeric','tabular-nums').text(it=>it.v.toFixed(1));
+  g.selectAll('rect.hit').data(data).join('rect').attr('class','hit').attr('x',d=>x0(d.g)).attr('width',x0.bandwidth()).attr('y',0).attr('height',H).attr('fill','transparent')
+    .on('mousemove',(e,d)=>showTip(e,`<b>Depth ${d.g}</b> · ${d.n} probes<br>${COND[depMode].name}: ${d.v}% held<br>same probes under discard: ${d.base}%<br>rewritten at least once: ${d.rw}`)).on('mouseleave',hideTip);
+}
+document.querySelectorAll('[data-dep]').forEach(b=> b.onclick=()=>{ depMode=b.dataset.dep;
+  document.querySelectorAll('[data-dep]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); drawDep(); });
+
+/* 6 · FAMA */
+function enterAnswers(){
+  const data=[{k:'discard',v:65.0},{k:'replace',v:55.7},{k:'keep',v:65.8},{k:'log',v:64.5},{k:'full',v:28.4}];
+  const svg=d3.select('#fama'); svg.selectAll('*').remove();
+  const m={t:20,r:10,b:40,l:40}, W=500-m.l-m.r, H=250-m.t-m.b;
+  const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
+  const x=d3.scaleBand().domain(data.map(d=>d.k)).range([0,W]).padding(0.35);
+  const y=d3.scaleLinear().domain([0,80]).range([H,0]);
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4).tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).tickSize(0).tickPadding(10).tickFormat(k=>k==='log'?'Log':COND[k].name)).call(a=>a.select('.domain').attr('stroke','var(--ink-3)'));
+  const bw=Math.min(56,x.bandwidth());
+  g.selectAll('path.b').data(data).join('path').attr('class','b').attr('fill',d=>COND[d.k].c).attr('d',d=>roundTop(x(d.k)+(x.bandwidth()-bw)/2,H,bw,0))
+    .transition().delay((d,i)=>T(150+i*150)).duration(T(600)).attrTween('d',d=>{const iv=d3.interpolate(0,d.v); return t=>roundTop(x(d.k)+(x.bandwidth()-bw)/2,y(iv(t)),bw,H-y(iv(t)));});
+  g.selectAll('text.v').data(data).join('text').attr('class','v').attr('x',d=>x(d.k)+x.bandwidth()/2).attr('y',d=>y(d.v)-7).attr('text-anchor','middle').style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1));
+}
+
+/* backup · per persona */
+function enterPersona(){
+  const P=[['academic_researcher',-17.9,-1.6,7.4,-19.9,-1.3],['business_executive',-1.3,5.6,11.2,-15.9,-4.4],['content_writer',-11.4,-3.2,2.2,-4.4,8.3],
+           ['creative_designer',-8.6,1.1,20.6,-3.4,1.8],['marketing_manager',-7.9,-0.4,5.4,-8.8,-5.8],['software_engineer',-15.1,-1.0,8.5,1.1,5.6],['startup_founder',-17.1,-2.6,8.8,-13.8,1.4]];
+  const f=v=>`<span style="color:${v<0?'var(--bad)':'var(--ink)'}">${v>0?'+':''}${v.toFixed(1)}</span>`;
+  document.getElementById('ptab').innerHTML='<tr><th>Persona</th><th>Probes: replace</th><th>keep</th><th>log</th><th>FAMA: replace</th><th>keep</th></tr>'+
+    P.map(r=>`<tr><td>${r[0].replace('_',' ')}</td>${r.slice(1).map(f).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+}
+
+const start = Math.max(0, scenes.findIndex(s=>'#'+s.id===location.hash));
+go(start);
+})();
+</script>
