@@ -437,6 +437,18 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .cb-tr i.cb-off{border-radius:0;background-image:linear-gradient(90deg,transparent 92%,var(--panel) 92% 94%,transparent 94% 96%,var(--panel) 96% 98%,transparent 98%)!important}
 .cb-v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
 .cb-x{font-weight:400;color:var(--ink-3);font-size:11.5px}
+
+.cd-h{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:14px;font-size:12px;color:var(--ink-2);margin-top:10px;text-align:center}
+.cd-row{display:grid;grid-template-columns:70px minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:14px}
+.cd-n{font-size:13px;color:var(--ink-2)}
+.cd-c{display:grid;grid-template-columns:minmax(0,1fr) 70px;align-items:center;gap:8px}
+.cd-tr{position:relative;height:24px}
+.cd-zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--ink-3)}
+.cd-b{position:absolute;top:2px;height:20px;border-radius:2px}
+.cd-v{font:600 14px var(--f-body);font-variant-numeric:tabular-nums;line-height:1.15}
+.cd-v small{display:block;font:400 11px var(--f-body);color:var(--ink-3)}
+.cd-base .cd-n,.cd-base .cd-v{color:var(--ink-3)}
+.cd-full{margin-top:16px;padding:10px 12px;border-radius:8px;background:var(--chip);font-size:13.5px;color:var(--ink-2)}
 </style></head><body>
 
 <div class="wrap">
@@ -548,11 +560,11 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <div class="grid2">
     <div class="card"><div class="label">FAMA’s two parts · by condition</div><svg id="fama" viewBox="0 0 500 230" width="100%" role="img" aria-label="FAMA by condition"></svg><div class="label" style="margin-top:8px">FAMA (score) · difference from discard (65.0), 95% interval</div><svg id="fama-diff" viewBox="0 0 500 150" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg><p class="note" style="margin:4px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
     <div class="card cost-card">
-      <div class="label">Text shown when answering · tokens per question</div>
-      <div class="cbars" id="cb-tok"></div>
-      <div class="label" style="margin-top:14px">Memory stored at the end · characters per persona</div>
-      <div class="cbars" id="cb-mem"></div>
-      <p class="note" style="margin:12px 0 0">Keep’s extra memory is mostly copies of real facts: 85% of kept copies still hold a current user detail.</p>
+      <div class="label">Cost compared with discard</div>
+      <div class="cd-h"><span></span><span>text shown when answering</span><span>memory stored</span></div>
+      <div id="cd-rows"></div>
+      <div class="cd-full"><b>Full history</b> (the whole week in context): <b>38,523 tokens</b> per question, about <b>20×</b> discard, for a FAMA of 28.4.</div>
+      <p class="note" style="margin:10px 0 0">Keep’s extra memory is mostly copies of real facts: 85% of kept copies still hold a current user detail.</p>
     </div>
   </div>
 </section>
@@ -1097,16 +1109,16 @@ function enterAnswers(){
 }
 
 
-/* answers: cost per condition (E54 section 3) */
+/* answers: cost compared with discard (E54 section 3) */
 function drawCost(){
-  const TOK=[['discard',1884],['replace',1887],['keep',2147],['log',1531],['full',38523]];
-  const MEM=[['discard',12646,106.6],['replace',12073,97.7],['keep',18120,138.6],['log',17609,170.9]];
-  const nm=k=>k==='log'?'Log':COND[k].name;
-  const row=(k,v,max,lab,tip,off)=>`<div class="cb-row" data-tip="${tip}"><span class="cb-n">${nm(k)}</span><div class="cb-tr"><i style="width:${Math.min(100,100*v/max)}%;background:${COND[k].c}"${off?' class="cb-off"':''}></i></div><span class="cb-v">${lab}</span></div>`;
-  const tmax=2600;
-  document.getElementById('cb-tok').innerHTML=TOK.map(([k,v])=>row(k,v,tmax,k==='full'?`${v.toLocaleString('en-US')} <span class="cb-x">off scale, ×20</span>`:v.toLocaleString('en-US'),`${nm(k)}: about ${v.toLocaleString('en-US')} tokens per question${k==='full'?' (the whole week, counted by the agent’s tokenizer)':' (characters / 4)'}`,k==='full')).join('');
-  document.getElementById('cb-mem').innerHTML=MEM.map(([k,v,n])=>row(k,v,20000,`${(v/1000).toFixed(1)}k <span class="cb-x">${Math.round(n)} memories</span>`,`${nm(k)}: ${v.toLocaleString('en-US')} characters in ${n} live memories per persona (mean)`)).join('');
-  document.querySelectorAll('.cb-row').forEach(r=>{ r.onmousemove=e=>showTip(e,r.dataset.tip); r.onmouseleave=hideTip; });
+  const B={tok:1884,mem:12646};
+  const R=[['replace',1887,12073,97.7],['keep',2147,18120,138.6],['log',1531,17609,170.9]];
+  const nm=k=>k==='log'?'Log':COND[k].name, MAX=50;
+  const cell=(k,v,base,unit,fmt)=>{ const d=100*(v-base)/base, w=Math.min(50,50*Math.abs(d)/MAX);
+    const bar=`<div class="cd-tr"><i class="cd-zero"></i><i class="cd-b" style="background:${COND[k].c};${d>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i></div>`;
+    return `<div class="cd-c" data-tip="${nm(k)}: ${fmt(v)} vs ${fmt(base)} ${unit} under discard">${bar}<span class="cd-v">${d>=0?'+':'−'}${Math.abs(Math.round(d))}%<small>${fmt(v)}</small></span></div>`; };
+  document.getElementById('cd-rows').innerHTML=`<div class="cd-row cd-base"><span class="cd-n">Discard</span><div class="cd-c"><div class="cd-tr"><i class="cd-zero"></i></div><span class="cd-v">0%<small>1,884 tokens</small></span></div><div class="cd-c"><div class="cd-tr"><i class="cd-zero"></i></div><span class="cd-v">0%<small>12.6k chars</small></span></div></div>`+R.map(([k,tok,mem])=>`<div class="cd-row"><span class="cd-n">${nm(k)}</span>${cell(k,tok,B.tok,'tokens per question',x=>x.toLocaleString('en-US')+' tokens')}${cell(k,mem,B.mem,'characters per persona',x=>(x/1000).toFixed(1)+'k chars')}</div>`).join('');
+  document.querySelectorAll('.cd-c').forEach(r=>{ r.onmousemove=e=>showTip(e,r.dataset.tip); r.onmouseleave=hideTip; });
 }
 /* backup · per persona */
 function enterPersona(){
