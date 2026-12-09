@@ -247,7 +247,7 @@ ul.take li{font-size:17px}
     <div class="card"><div class="label">Memory already helps at 39k tokens</div>
       <div style="font-size:15px">The same model reading the whole week (about 39,000 tokens) scores 28.4 FAMA; with memory, about 65. Our question is which write policy keeps what the user said, not whether memory helps.</div></div>
     <div class="card"><div class="label">A second dataset: OOLONG</div>
-      <div style="font-size:15px">Counting and aggregation questions over long transcripts (Bertsch et al., 2025). It has no facts that change over time, so it can't replace Memora's per-fact answer key, but it would show whether rewrites break counts: merging two similar events, or taking a newer event's value, is exactly what we saw.</div></div>
+      <div style="font-size:15px">Counting, aggregation and timeline questions over long real transcripts (Bertsch et al., 2025). Its state changes over time but carries no labelled record of each change, so drift would be measured through its answers, not detail by detail as with Memora. Rewrites that merge two similar events or take a newer event's value, as we saw, are exactly what break a count.</div></div>
     <div class="card"><div class="label">Longer histories, other model sizes</div>
       <div style="font-size:15px">Longer histories mean more rewrites per memory, where the depth question gets sharper. A cheaper hosted model would make that affordable; a second, smaller local model is already set up as a size check.</div></div>
   </div>
