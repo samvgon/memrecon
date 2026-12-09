@@ -335,16 +335,30 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .xb-paper{background:var(--chip);color:var(--ink-2);border:1px solid var(--line)}
 .srcs{margin:14px 0 0;font-size:12.5px;color:var(--ink-3)} .srcs .label{margin-right:8px}
 
-/* prior work: the write-policy map */
-.wp{padding:6px 18px 12px}
-.wp-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.wp-row:last-child{border-bottom:0}
-.wp-head{font:600 11.5px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:8px 0}
-.wp-na{color:var(--ink-3);font-size:13.5px}
-.wp-gap{background:var(--chip);margin:4px -18px 6px;padding:12px 18px;border-radius:10px;border:2px solid var(--s1)}
-.wpc{display:inline-block;font:700 12px var(--f-body);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:999px;padding:3px 10px;margin-right:6px}
+/* prior work: the write policies, and who uses each */
+.wpc{display:inline-block;font:700 12px var(--f-body);font-style:normal;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:999px;padding:3px 10px}
 .wp-d{background:var(--s1)} .wp-r{background:var(--s2)} .wp-k{background:var(--s3)} .wp-v{background:var(--panel);color:var(--ink-2);border:1.5px dashed var(--ink-3)}
-@media (max-width:760px){.wp-row{grid-template-columns:minmax(0,1fr)}}
+.wp-l{font:600 10.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
+.wp-strip{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:13px;margin:4px 0 14px}
+.wp-strip .mono{font-size:13px;min-width:0;overflow-wrap:anywhere} .wp-ar{color:var(--ink-3);margin:0 6px}
+.wp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.wpcol{display:flex;flex-direction:column;gap:7px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.wpgap{display:flex;flex-direction:column;gap:7px;background:var(--chip);border:2px solid var(--s1);border-radius:14px;padding:10px}
+.wpgap-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:1}
+.wpgap .wpwho,.wpgap .wprole{padding:0 4px}
+.wph{display:flex;flex-direction:column;align-items:flex-start;gap:5px;font-size:13.5px;color:var(--ink-2)}
+.wm{font-family:var(--f-mono);font-size:12px;line-height:1.45;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:var(--bg);transition:opacity .4s}
+.wm small{display:block;font:600 10px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.wm.off{opacity:.38;border-style:dashed;background:transparent}
+.wm.off .mono,.wm.off b{font-weight:400}
+.wpo{font-size:13px;margin-top:auto;padding-top:4px} .wp-m{color:var(--ink-3)}
+.wpwho{font-size:13.5px;border-top:1px solid var(--line);padding-top:7px}
+.wprole{font:600 11px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.wpgap .wprole{color:var(--s1)}
+.wp-foot{margin-top:14px!important;max-width:none}
+@media (max-width:900px){.wp2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.wpgap-in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){nav.dots{display:none}}
 </style></head><body>
 
 <div class="wrap">
@@ -382,23 +396,45 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   </div>
 </section>
 
-<!-- prior work: what happens to a memory at recall -->
+<!-- prior work: the write policies, and who uses each -->
 <section class="scene" id="prior" data-name="Prior work" hidden>
   <p class="kicker">Prior work · the write policies</p>
-  <h2>What happens to a memory when it's recalled</h2>
-  <p class="lede">An agent recalls a memory and rewrites it for the moment. The <b>write policy</b> decides what is stored afterwards. Here is what existing systems do, and the three policies we compare.</p>
-  <div class="card wp">
-    <div class="wp-row wp-head"><span>At recall, the system…</span><span>Prior systems</span><span>In this project</span></div>
-    <div class="wp-row"><span>reads the memory, changes memory only when new information arrives</span><span>most systems (Mem0-style add, update, delete)</span><span class="wp-na">ingestion, the same under every policy</span></div>
-    <div class="wp-row"><span>rewrites it for the turn, then <b>throws the rewrite away</b></span><span>JitMem · MemHarness · ReMe</span><span><i class="wpc wp-d">discard</i> the control</span></div>
-    <div class="wp-row"><span>reshapes links and weights between memories, <b>keeps the text</b></span><span>REALM</span><span class="wp-na">—</span></div>
-    <div class="wp-row"><span>keeps the rewrite <b>after checking it</b> against the original</span><span>TierMem</span><span><i class="wpc wp-v">verify</i> next stage</span></div>
-    <div class="wp-row wp-gap"><span>keeps the rewrite <b>unchecked</b>: over the original, or beside it</span><span>none we found</span><span><i class="wpc wp-r">replace</i> <i class="wpc wp-k">keep</i> tested here</span></div>
+  <h2>After the rewrite, what gets stored?</h2>
+  <p class="lede">Rewriting memories at recall isn't new. What differs between systems is the <b>write policy</b>.</p>
+  <div class="wp-strip"><span class="wp-l">recalled</span><span class="mono">"…a quick breakfast this morning that cost <b class="good">$7.52</b>."</span><span class="wp-ar">→</span><span class="wp-l">rewrite</span><span class="mono">"…spent <b class="bad">$5.81</b> on breakfast this morning."</span></div>
+  <div class="wp2">
+    <div class="wpcol">
+      <div class="wph"><i class="wpc wp-d">discard</i><span>throw the rewrite away</span></div>
+      <div class="wm on"><small>original · stored</small>"…cost <b class="good">$7.52</b>"</div><div class="wm off"><small>rewrite · used, then dropped</small>"…spent <b class="bad">$5.81</b>"</div>
+      <div class="wpo"><span class="good">✓ $7.52 kept</span></div>
+      <div class="wpwho"><span class="wp-l">prior</span>JitMem · MemHarness · ReMe</div>
+      <div class="wprole">our control</div>
+    </div>
+    <div class="wpgap">
+      <div class="wpgap-in">
+        <div class="wpcol">
+          <div class="wph"><i class="wpc wp-r">replace</i><span>store it over the original</span></div>
+          <div class="wm off"><small>original · history only</small>"…cost <b class="good">$7.52</b>"</div><div class="wm on"><small>rewrite · stored</small>"…spent <b class="bad">$5.81</b>"</div>
+          <div class="wpo"><span class="bad">✗ $7.52 lost</span></div>
+        </div>
+        <div class="wpcol">
+          <div class="wph"><i class="wpc wp-k">keep</i><span>store it beside the original</span></div>
+          <div class="wm on"><small>original · stored</small>"…cost <b class="good">$7.52</b>"</div><div class="wm on"><small>rewrite · stored</small>"…spent <b class="bad">$5.81</b>"</div>
+          <div class="wpo"><span class="good">✓ $7.52 kept</span> <span class="wp-m">· plus a copy that disagrees</span></div>
+        </div>
+      </div>
+      <div class="wpwho"><span class="wp-l">prior</span><b>none we found</b></div>
+      <div class="wprole">tested here</div>
+    </div>
+    <div class="wpcol">
+      <div class="wph"><i class="wpc wp-v">verify</i><span>check it against the original first</span></div>
+      <div class="wm on"><small>original · stored</small>"…cost <b class="good">$7.52</b>"</div><div class="wm off"><small>rewrite · fails the check</small>"…spent <b class="bad">$5.81</b>"</div>
+      <div class="wpo"><span class="good">✓ $7.52 kept</span> <span class="wp-m">· costs a check</span></div>
+      <div class="wpwho"><span class="wp-l">prior</span>TierMem</div>
+      <div class="wprole">next stage</div>
+    </div>
   </div>
-  <div class="grid2" style="margin-top:14px">
-    <div class="card"><div class="label">Where prior work falls short</div><div style="font-size:15px">The common memory benchmarks (LoCoMo, LongMemEval) mostly test recall, and facts rarely change in them, so <b>drift</b>, a memory moving away from what the user said, barely shows. Memora's facts are updated or deleted 2.7 times before the average question.</div></div>
-    <div class="card"><div class="label">Why drift is likely</div><div style="font-size:15px">Repeated LLM rewriting distorts text (Mohamed et al., 2025; Zhang et al., 2026), and in people, recalling a memory makes it open to change (reconsolidation).</div></div>
-  </div>
+  <p class="note wp-foot">Why it's open: the usual benchmarks (LoCoMo, LongMemEval) mostly test recall and rarely change a fact, so drift barely shows. Memora changes facts 2.7 times before the average question.</p>
 </section>
 
 <!-- turn -->
