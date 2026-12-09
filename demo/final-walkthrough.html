@@ -370,7 +370,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .wp-q{font-size:14.5px;color:var(--ink-2);margin:10px 0 8px}
 @media (max-width:760px){.wpflow{grid-template-columns:minmax(0,1fr)}.wpf-ar{flex-direction:row;gap:6px}.wpf-ar span{margin:0}}
 
-.wpf-user{background:var(--chip);border-color:transparent;border-radius:14px 14px 14px 4px;font-size:14px}
+.wpf-user{background:var(--chip);border-color:transparent;border-radius:14px 14px 14px 4px;font-size:13.5px;line-height:1.45}
 .wpf-mem{border-left:4px solid var(--s5)}
 .wpf-db{display:inline-block;width:9px;height:11px;border:1.5px solid var(--ink-3);border-radius:50%/3px;margin-right:5px;vertical-align:-1px}
 </style></head><body>
@@ -414,13 +414,13 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 <section class="scene" id="prior" data-name="Prior work" hidden>
   <p class="kicker">Prior work · rewriting at recall</p>
   <h2>Rewrite at recall, then decide what to store</h2>
-  <p class="lede">Systems rewrite a recalled memory so it fits the conversation at hand. Here the agent fit the breakfast memory to what the user had just said, and took the new amount with it.</p>
+  <p class="lede">On every user turn, the agent recalls relevant memories and rewrites them into the form most useful for responding. Here it fit the breakfast memory to what the user had just said, and took the new amount with it.</p>
   <div class="wpflow">
-    <div class="wpf wpf-user"><small>user · session 73</small><span>"…like the <b>$5.81</b> I spent on breakfast this morning…"</span></div>
-    <div class="wpf-ar">→<span>recalls</span></div>
-    <div class="wpf wpf-mem"><small><i class="wpf-db"></i>stored memory · note from session 35</small><span class="mono">The user grabbed a quick breakfast this morning that cost <b class="good">$7.52</b>.</span></div>
+    <div class="wpf wpf-user"><small>user · session 73</small><span>"It makes me think about how even simple decisions, like the <b>$5.81</b> I spent on breakfast this morning, involve a different kind of processing."</span></div>
+    <div class="wpf-ar">→<span>recalls what’s relevant</span></div>
+    <div class="wpf wpf-mem"><small><i class="wpf-db"></i>stored note · session 35</small><span class="mono">The user grabbed a quick breakfast this morning that cost <b class="good">$7.52</b>.</span></div>
     <div class="wpf-ar">→<span>rewrites for this turn</span></div>
-    <div class="wpf wpf-rw"><small>rewrite · used to reply</small><span class="mono">The user spent <b class="bad">$5.81</b> on breakfast this morning.</span></div>
+    <div class="wpf wpf-rw"><small>rewrite · to help it respond</small><span class="mono">The user spent <b class="bad">$5.81</b> on breakfast this morning.</span></div>
   </div>
   <p class="wp-q"><b>Then the write policy</b> decides what is stored:</p>
   <div class="wp2">
