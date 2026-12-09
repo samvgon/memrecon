@@ -239,6 +239,20 @@ ul.take li{font-size:17px}
   <p class="note">Probes held at the end (points) and FAMA (points), each condition minus discard.</p>
 </section>
 
+<!-- backup C · beyond Memora -->
+<section class="scene" id="beyond" data-name="Backup: beyond Memora" data-backup hidden>
+  <p class="kicker">Backup · beyond Memora</p>
+  <h2>What would test this further</h2>
+  <div class="grid3">
+    <div class="card"><div class="label">Memory already helps at 39k tokens</div>
+      <div style="font-size:15px">The same model reading the whole week (about 39,000 tokens) scores 28.4 FAMA; with memory, about 65. Our question is which write policy keeps what the user said, not whether memory helps.</div></div>
+    <div class="card"><div class="label">A second dataset: OOLONG</div>
+      <div style="font-size:15px">Counting and aggregation questions over long transcripts (Bertsch et al., 2025). It has no facts that change over time, so it can't replace Memora's per-fact answer key, but it would show whether rewrites break counts: merging two similar events, or taking a newer event's value, is exactly what we saw.</div></div>
+    <div class="card"><div class="label">Longer histories, other model sizes</div>
+      <div style="font-size:15px">Longer histories mean more rewrites per memory, where the depth question gets sharper. A cheaper hosted model would make that affordable; a second, smaller local model is already set up as a size check.</div></div>
+  </div>
+</section>
+
 <!-- backup B · limits -->
 <section class="scene" id="limits" data-name="Backup: limits" data-backup hidden>
   <p class="kicker">Backup · limits and checks</p>
