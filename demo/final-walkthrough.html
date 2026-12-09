@@ -400,7 +400,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .m-log{background:var(--s4)}
 @media (max-width:760px){.m-cmp{grid-template-columns:minmax(0,1fr)}}
 
-.pd-card{margin-top:14px;padding:10px 16px 10px}
+.pd-card{margin-top:12px;padding:8px 16px 8px}
 .pd-row{display:grid;grid-template-columns:84px minmax(0,1fr) 150px;align-items:center;gap:12px;margin-top:8px}
 .pd-n .wpc{font-size:10.5px;padding:2px 9px}
 .pd-bar{display:flex;gap:2px;height:22px}
@@ -409,10 +409,16 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .pd-both{background:var(--hollow)} .pd-nei{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--ink-3);background-image:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 6px)}
 .pd-od{background:var(--s1)} .pd-op.wp-r{background:var(--s2)} .pd-op.wp-k{background:var(--s3)}
 .pd-l{font-size:13px;color:var(--ink-2)}
-.pd-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:11.5px;color:var(--ink-3)}
+.pd-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:11.5px;color:var(--ink-3)}
 .pd-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .pd-op-k{background:linear-gradient(90deg,var(--s2) 50%,var(--s3) 50%)}
 @media (max-width:760px){.pd-row{grid-template-columns:minmax(0,1fr)}}
+
+.pq-row{display:grid;grid-template-columns:84px minmax(0,1fr) 210px;align-items:center;gap:12px;margin-top:6px}
+.pq-grid{display:flex;flex-wrap:wrap;gap:2px}
+.pq{display:block;width:8px;height:8px;border-radius:1.5px;transition:opacity .25s}
+.pq-a{font-size:12px;color:var(--ink-3)}
+@media (max-width:760px){.pq-row{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 
 <div class="wrap">
@@ -499,7 +505,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
     <div class="card"><div class="label">Held at the end</div><svg id="fid-bars" viewBox="0 0 500 230" width="100%" role="img" aria-label="Share of probes held at the end by condition"></svg></div>
     <div class="card"><div class="label">Difference from discard (points, 95% interval)</div><svg id="fid-diff" viewBox="0 0 500 230" width="100%" role="img" aria-label="Paired difference from discard with intervals"></svg></div>
   </div>
-<div class="card pd-card"><div class="label">Where discard and each policy disagree · all 1,449 probes</div><div class="pd-row"><span class="pd-n"><i class="wpc wp-r">replace</i></span><div class="pd-bar"><i class="pd-s pd-both" style="flex:1057" title="held under both: 1,057"></i><i class="pd-s pd-od" style="flex:200" title="held only under discard: 200"></i><i class="pd-s pd-op wp-r" style="flex:39" title="held only under replace: 39"></i><i class="pd-s pd-nei" style="flex:153" title="held under neither: 153"></i></div><span class="pd-l"><b>200</b> lost · <b>39</b> saved</span></div><div class="pd-row"><span class="pd-n"><i class="wpc wp-k">keep</i></span><div class="pd-bar"><i class="pd-s pd-both" style="flex:1206" title="held under both: 1,206"></i><i class="pd-s pd-od" style="flex:51" title="held only under discard: 51"></i><i class="pd-s pd-op wp-k" style="flex:48" title="held only under keep: 48"></i><i class="pd-s pd-nei" style="flex:144" title="held under neither: 144"></i></div><span class="pd-l"><b>51</b> lost · <b>48</b> saved</span></div><div class="pd-key"><span><i class="pd-sw pd-both"></i>held under both</span><span><i class="pd-sw pd-od"></i>held only under discard</span><span><i class="pd-sw" style="background:var(--s2)"></i>held only under replace</span><span><i class="pd-sw" style="background:var(--s3)"></i>held only under keep</span><span><i class="pd-sw pd-nei"></i>held under neither (lost either way)</span></div></div>
+<div class="card pd-card" id="fid-pd"></div>
   <p class="note" id="fid-note"></p>
   <p class="note"><b>Why this isn't a measurement error:</b> the code grader agreed with hand labels 97% of the time; none of 28 sampled replace losses was a grading mistake; all three policies hold exactly the same facts when told (they differ only once rewrites begin); and a repeat run reproduced 6 of 7 personas byte for byte. The drift agrees with earlier work on iterative LLM rewriting (Mohamed et al., 2025; Zhang et al., 2026).</p>
 </section>
@@ -933,6 +939,7 @@ function enterFidelity(){ drawFid(); }
 function drawFid(){
   const D = FID[fidMode];
   document.getElementById('fid-note').textContent = D.note;
+  drawPd();
   /* left: held share */
   const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,tip:`${r.v}% of 1,449 probes held at the end`}))
     : D.rows.flatMap(r=>[{lab:`${COND[r.k].name} · discard`,k:'discard',v:r.base,tip:`same ${r.n} probes under discard: ${r.base}%`},{lab:`${COND[r.k].name}`,k:r.k,v:r.v,tip:`${r.n} rewritten probes: ${r.v}% held`}]);
@@ -968,6 +975,22 @@ function drawFid(){
   g2.selectAll('text.v').data(rows).join('text').attr('class','v').attr('x',d=>x2(d.d)).attr('y',d=>cy(d)-12).attr('text-anchor','middle').style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>(d.d>0?'+':'')+d.d.toFixed(1));
   g2.selectAll('rect.hit').data(rows).join('rect').attr('class','hit').attr('x',-m2.l).attr('width',W2+m2.l+m2.r).attr('y',d=>y2(d.k)).attr('height',y2.bandwidth()).attr('fill','transparent')
     .on('mousemove',(e,d)=>showTip(e,`<b>${COND[d.k].name} − discard</b><br>${(d.d>0?'+':'')+d.d} points [${d.lo}, ${d.hi}]<br>held by only one: discard ${d.only.split(' vs ')[0]}, ${COND[d.k].name.toLowerCase()} ${d.only.split(' vs ')[1]}<br>sign test ${d.p}`)).on('mouseleave',hideTip);
+}
+
+/* fidelity: one square per probe where discard and the policy disagree */
+function drawPd(){
+  const D=FID[fidMode], el=document.getElementById('fid-pd'); if(!el) return;
+  const rows=D.rows.filter(r=>r.k==='replace'||r.k==='keep');
+  const scope=fidMode==='all'?'all 1,449 probes':'only probes whose memory was rewritten';
+  let h=`<div class="label">Probes where discard and the policy disagree · one square per probe · ${scope}</div>`;
+  rows.forEach(r=>{ const [od,op]=r.only.split(' vs ').map(Number), n=fidMode==='all'?D.n:r.n, agree=n-od-op, pol=COND[r.k].name.toLowerCase();
+    const sq=(c,k,tip)=>Array.from({length:k},()=>`<i class="pq" style="background:${c}" title="${tip}"></i>`).join('');
+    h+=`<div class="pq-row"><span class="pd-n"><i class="wpc ${r.k==='replace'?'wp-r':'wp-k'}">${pol}</i></span>`
+      +`<div class="pq-grid">${sq('var(--s1)',od,'held only under discard: lost under '+pol)}${sq(COND[r.k].c,op,'held only under '+pol)}</div>`
+      +`<span class="pd-l"><b>${od}</b> lost · <b>${op}</b> saved<br><span class="pq-a">the other ${agree.toLocaleString('en-US')} of ${n.toLocaleString('en-US')} agree</span></span></div>`; });
+  h+=`<div class="pd-key"><span><i class="pd-sw" style="background:var(--s1)"></i>held only under discard (lost under the policy)</span><span><i class="pd-sw" style="background:var(--s2)"></i>held only under replace</span><span><i class="pd-sw" style="background:var(--s3)"></i>held only under keep</span></div>`;
+  el.innerHTML=h;
+  el.querySelectorAll('.pq-grid').forEach(g=>[...g.children].forEach((q,i)=>{ q.style.opacity=0; timers.push(setTimeout(()=>q.style.opacity=1, T(200+i*3))); }));
 }
 document.querySelectorAll('[data-fid]').forEach(b=> b.onclick=()=>{ fidMode=b.dataset.fid;
   document.querySelectorAll('[data-fid]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); drawFid(); });
