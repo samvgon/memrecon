@@ -462,6 +462,8 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 
 .cost-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:6px}
 @media (max-width:760px){.cost-foot{grid-template-columns:minmax(0,1fr)}}
+
+.fama-pair{gap:28px}
 </style></head><body>
 
 <div class="wrap">
@@ -571,10 +573,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <h2>The same pattern in Memora's questions, and keep's cost</h2>
   <p class="lede">The agent answers Memora's 105 questions from each condition's final memory (top 50 memories), judged per sub-question by a different model family (Gemma 4).</p>
   <div class="ans-col">
-    <div class="grid2">
-    <div class="card"><div class="label">FAMA (score) · difference from discard (65.0), 95% interval</div><svg id="fama-diff" viewBox="0 0 500 175" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg><p class="note" style="margin:2px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
-    <div class="card"><div class="label">FAMA’s two parts · by condition</div><svg id="fama" viewBox="0 0 500 205" width="100%" role="img" aria-label="FAMA parts by condition"></svg></div>
-    </div>
+    <div class="card"><div class="grid2 fama-pair"><div><div class="label">FAMA (score) · difference from discard (65.0), 95% interval</div><svg id="fama-diff" viewBox="0 0 500 175" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg></div><div><div class="label">FAMA’s two parts · by condition</div><svg id="fama" viewBox="0 0 500 205" width="100%" role="img" aria-label="FAMA parts by condition"></svg></div></div><p class="note" style="margin:6px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
     <div class="card cost-card">
       <div class="label">Cost compared with discard</div>
       <svg id="cost-svg" viewBox="0 0 1000 200" width="100%" role="img" aria-label="Answer tokens and stored memory, percent difference from discard"></svg>
