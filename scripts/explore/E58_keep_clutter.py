@@ -12,10 +12,9 @@ Limits: only code-graded details count (numbers, dates, names, titles, items); a
 judge-graded detail (a preference, a task) is classed "none", so "none" is an upper bound on clutter. A detail matched
 in a memory about another record can count (R08).
 """
-import json
 from collections import Counter, defaultdict
 
-from common import ROOT, flagged_turns, iter_sessions, record_key
+from common import flagged_turns, iter_sessions, record_key
 from E53_stage1_fidelity import finished_run, holds, load_rows, stage1_config
 from memrecon.memora import test_personas
 from memrecon.memory import MemoryStore
