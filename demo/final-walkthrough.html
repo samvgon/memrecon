@@ -939,10 +939,10 @@ function roundRight(x0,y0,w,h){ const r=Math.min(4,w,h/2); return `M${x0},${y0}H
 const FID = {
   all:{n:1449, rows:[{k:'discard',v:86.7,c:1257},{k:'replace',v:75.6,c:1096,d:-11.1,lo:-15.1,hi:-6.8,p:'p ≈ 3e−27',s:'***',only:'200 vs 39'},
                      {k:'keep',v:86.5,c:1254,d:-0.2,lo:-2.1,hi:2.1,p:'p = 0.84',only:'51 vs 48'},{k:'log',v:95.7,c:1387,d:9.0,lo:5.8,hi:12.9,p:'p ≈ 2e−21',s:'***',only:'35 vs 165'}],
-       note:'*** p < 0.001 · ** p < 0.01 · * p < 0.05. Two-sided sign test on the probes only one condition held (discard-only vs. condition-only); 95% intervals from a bootstrap over the 7 personas, 10,000 draws.'},
+       note:'Dashed line: discard, the baseline each condition is tested against. *** p < 0.001 · ** p < 0.01 · * p < 0.05. Two-sided sign test on the probes only one condition held (discard-only vs. condition-only); 95% intervals from a bootstrap over the 7 personas, 10,000 draws.'},
   rw:{rows:[{k:'replace',v:58.5,c:299,base:87.9,cb:449,n:511,d:-29.4,lo:-41.3,hi:-17.4,p:'p ≈ 4e−32',s:'***',only:'167 vs 17'},
             {k:'keep',v:88.1,c:503,base:89.8,cb:513,n:571,d:-1.8,lo:-6.8,hi:4.0,p:'p = 0.23',only:'33 vs 23'}],
-      note:'*** p < 0.001 (two-sided sign test). Only probes whose memory was rewritten at least once in that condition (511 under replace, 571 under keep), compared with the same probes under discard.'}
+      note:'Dashed line: discard on the same probes. *** p < 0.001 (two-sided sign test). Only probes whose memory was rewritten at least once in that condition (511 under replace, 571 under keep), compared with the same probes under discard.'}
 };
 let fidMode='all';
 function enterFidelity(){ drawFid(); }
@@ -952,10 +952,10 @@ function drawFid(){
   document.getElementById('fid-bars-h').textContent = fidMode==='all' ? 'Held at the end' : 'Held at the end · the same probes under discard and each policy';
   drawPd();
   /* left: held share */
-  const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,c:r.c,n:1449,tip:`${r.c.toLocaleString('en-US')} of 1,449 probes held at the end`}))
-    : D.rows.flatMap(r=>[{head:`Probes rewritten by ${COND[r.k].name.toLowerCase()} (${r.n})`},{lab:'Discard',k:'discard',v:r.base,c:r.cb,n:r.n,tip:`the ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote, under discard: ${r.cb} held`},{lab:COND[r.k].name,k:r.k,v:r.v,c:r.c,n:r.n,tip:`the same ${r.n} probes under ${COND[r.k].name.toLowerCase()}: ${r.c} held`}]);
+  const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,c:r.c,n:1449,s:r.s,tip:`${r.c.toLocaleString('en-US')} of 1,449 probes held at the end`}))
+    : D.rows.flatMap(r=>[{head:`Probes rewritten by ${COND[r.k].name.toLowerCase()} (${r.n})`},{lab:'Discard',k:'discard',v:r.base,c:r.cb,n:r.n,tip:`the ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote, under discard: ${r.cb} held`},{lab:COND[r.k].name,k:r.k,v:r.v,c:r.c,n:r.n,s:r.s,ref:r.base,tip:`the same ${r.n} probes under ${COND[r.k].name.toLowerCase()}: ${r.c} held`}]);
   const svg=d3.select('#fid-bars'); svg.selectAll('*').remove();
-  const m={t:8,r:110,b:24,l:150}, W=500-m.l-m.r, H=230-m.t-m.b;
+  const m={t:8,r:132,b:24,l:150}, W=500-m.l-m.r, H=230-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const y=d3.scaleBand().domain(bars.map((b,i)=>i)).range([0,H]).padding(0.32);
   const x=d3.scaleLinear().domain([0,100]).range([0,W]);
@@ -966,7 +966,12 @@ function drawFid(){
   g.selectAll('path.b').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('path').attr('class','b').attr('fill',d=>COND[d.k].c)
     .attr('d',(d)=>roundRight(0,y(d.i)+(y.bandwidth()-bh)/2,0,bh))
     .transition().delay((d,i)=>T(150+i*120)).duration(T(600)).attrTween('d',(d)=>{const iv=d3.interpolate(0,x(d.v)); return t=>roundRight(0,y(d.i)+(y.bandwidth()-bh)/2,iv(t),bh);});
-  g.selectAll('text.v').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('text').attr('class','v').attr('x',d=>x(d.v)+6).attr('y',d=>y(d.i)+y.bandwidth()/2+4).style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1)+'%').append('tspan').style('font-weight','400').style('fill','var(--ink-3)').text(d=>d.c===undefined?'':fidMode==='all'?`  (${d.c.toLocaleString('en-US')})`:`  (${d.c}/${d.n})`);
+  const IT=bars.map((b,i)=>({...b,i})).filter(b=>!b.head);
+  if(fidMode==='all'){ const dv=IT.find(b=>b.k==='discard').v, others=IT.filter(b=>b.k!=='discard');
+    const y0=y(others[0].i)-4, y1=y(others[others.length-1].i)+y.bandwidth()+4;
+    g.append('line').attr('x1',x(dv)).attr('x2',x(dv)).attr('y1',y(IT[0].i)).attr('y2',y1).attr('stroke','var(--s1)').attr('stroke-width',1.5).attr('stroke-dasharray','4 3');
+  } else { IT.filter(b=>b.ref!==undefined).forEach(b=>{ g.append('line').attr('x1',x(b.ref)).attr('x2',x(b.ref)).attr('y1',y(b.i-1)+y.bandwidth()/2).attr('y2',y(b.i)+y.bandwidth()+2).attr('stroke','var(--s1)').attr('stroke-width',1.5).attr('stroke-dasharray','4 3'); }); }
+  g.selectAll('text.v').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('text').attr('class','v').style('paint-order','stroke').style('stroke','var(--panel)').style('stroke-width','5px').style('stroke-linejoin','round').attr('x',d=>{ const r=fidMode==='all'?(d.k==='discard'?null:IT.find(b=>b.k==='discard').v):(d.ref===undefined?null:d.ref); return Math.max(x(d.v), r===null?0:x(r))+6; }).attr('y',d=>y(d.i)+y.bandwidth()/2+4).style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1)+'%').append('tspan').style('font-weight','400').style('fill','var(--ink-3)').text(d=>d.c===undefined?'':fidMode==='all'?`  (${d.c.toLocaleString('en-US')})`:`  (${d.c}/${d.n})`).append('tspan').style('font-weight','700').style('fill','var(--ink)').text(d=>d.s?'  '+d.s:'');
   g.selectAll('rect.hit').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('rect').attr('class','hit').attr('x',-m.l).attr('width',W+m.l+m.r).attr('y',d=>y(d.i)).attr('height',y.bandwidth()).attr('fill','transparent')
     .on('mousemove',(e,d)=>showTip(e,`<b>${d.lab}</b><br>${d.tip}`)).on('mouseleave',hideTip);
   /* right: paired difference with interval */
