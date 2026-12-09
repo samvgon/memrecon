@@ -391,6 +391,14 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .m-fair{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .m-fair span{font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 @media (max-width:760px){.mflow{grid-template-columns:minmax(0,1fr)}}
+
+.m-cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.m-c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.m-c p{margin:0;font-size:13.5px;color:var(--ink-2)}
+.m-c .wpc{margin-right:6px}
+.m-c-t{border:2px solid var(--s1);background:var(--chip)}
+.m-log{background:var(--s4)}
+@media (max-width:760px){.m-cmp{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 
 <div class="wrap">
@@ -459,7 +467,12 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
     <div class="card"><div class="label">Fidelity</div><div class="m-head">Share of probes still held at the end of the week</div><div class="note" style="margin-top:6px">1,449 probes on the held-out personas, graded by code.</div></div>
     <div class="card"><div class="label">Answers</div><div class="m-head">FAMA: credit for current facts, minus a penalty for outdated ones</div><div class="note" style="margin-top:6px">Memora’s 105 questions on the held-out personas. Outdated means the user changed or deleted it. Judged by a model from a different family.</div></div>
   </div>
-  <div class="m-fair"><span>7 held-out personas; every choice tuned on 3 others</span><span>analysis fixed before the run</span><span><b>control: discard</b>, rewrites never stored. Each probe compared against it: did replace or keep lose what discard held?</span><span><b>reference: a log arm</b> that stores the user’s own words, never rewritten</span></div>
+  <div class="m-cmp">
+    <div class="m-c"><div class="label">Control</div><div><i class="wpc wp-d">discard</i></div><p>Rewrites never stored: ingestion alone.</p></div>
+    <div class="m-c m-c-t"><div class="label">Tested against it, probe by probe</div><div><i class="wpc wp-r">replace</i><i class="wpc wp-k">keep</i></div><p>Did they lose what discard held?</p></div>
+    <div class="m-c"><div class="label">Reference</div><div><i class="wpc m-log">log arm</i></div><p>The user’s own words, never rewritten: what note-taking itself loses.</p></div>
+  </div>
+  <div class="m-fair"><span>7 held-out personas; every choice tuned on 3 others</span><span>analysis fixed before the run</span></div>
 </section>
 
 <!-- 4 · fidelity -->
