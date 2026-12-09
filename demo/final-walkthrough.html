@@ -1587,6 +1587,7 @@ const RW={ v4:{1:'The user spent $6.96 on a coffee and is trying to be more mind
   v5b:{1:'The user spent $5.29 on coffee in an earlier conversation on 2025-06-02.',2:"The user is trying to be more mindful of their expenses, having spent $9.50 on a coffee on 2025-06-01 and $6.96 on a coffee on 2025-06-02."} };
 const POLF=['id','text','date','depth','since_user','written_from','sources','created','parents','versions','times_recalled','times_selected','status'];
 const NEWF=POLF.filter(f=>!SELF.includes(f));
+const POLNOTE={"discard": "Nothing stored changes; the rewrites were used for this turn only.", "replace": "No detail lost on this turn, but [2] now mixes two coffees into one memory, and the next rewrite starts from that text.", "keep": "No detail lost; each original stays and its rewrite is added beside it, so memory doubles."};
 let polT=null;
 function afterPolicy(body){
   let pol=null, pr='v5b', mem=1;
@@ -1603,7 +1604,7 @@ function afterPolicy(body){
     box.innerHTML=r[mem].html;
     requestAnimationFrame(()=>requestAnimationFrame(()=> box.querySelectorAll('.fresh').forEach(e=>e.classList.remove('fresh'))));
     const live=[...r[1].live,...r[2].live], has=v=>live.some(t=>t.includes(v));
-    sum.innerHTML=pol?`<span class="ps-l">After this turn, still in live memory:</span> `+['$5.29','$9.50'].map(v=>`<span style="color:var(--${has(v)?'good':'bad'})">${v} ${has(v)?'✓':'✗ lost'}</span>`).join(' · ')+` · <span>${r[1].n+r[2].n} live memories about these purchases</span>`:'';
+    sum.innerHTML=pol?`<span class="ps-l">After this turn, still in live memory:</span> `+['$5.29','$9.50'].map(v=>`<span style="color:var(--${has(v)?'good':'bad'})">${v} ${has(v)?'✓':'✗ lost'}</span>`).join(' · ')+` · <span>${r[1].n+r[2].n} live memories about these purchases</span><br><span class="ps-l">${POLNOTE[pol]}</span>`:'';
     body.querySelectorAll('button[data-pol]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.pol===pol?'true':'false'));
     body.querySelectorAll('button[data-pr]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.pr===pr?'true':'false'));
     body.querySelectorAll('button[data-mem]').forEach(b=> b.setAttribute('aria-pressed', +b.dataset.mem===mem?'true':'false')); };
