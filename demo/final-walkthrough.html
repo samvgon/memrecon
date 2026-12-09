@@ -536,7 +536,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <h2>The same pattern in Memora's questions, and keep's cost</h2>
   <p class="lede">The agent answers Memora's 105 questions from each condition's final memory (top 50 memories), judged per sub-question by a different model family (Gemma 4).</p>
   <div class="grid2">
-    <div class="card"><div class="label">FAMA (higher is better)</div><svg id="fama" viewBox="0 0 500 250" width="100%" role="img" aria-label="FAMA by condition"></svg></div>
+    <div class="card"><div class="label">FAMA (higher is better)</div><svg id="fama" viewBox="0 0 500 230" width="100%" role="img" aria-label="FAMA by condition"></svg><div class="label" style="margin-top:8px">Difference from discard (FAMA points, 95% interval)</div><svg id="fama-diff" viewBox="0 0 500 150" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg><p class="note" style="margin:4px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
     <div class="card" style="display:flex;flex-direction:column;gap:14px">
       <div><div class="label">Paired against discard, per question</div>
         <div style="font-size:15px">Replace <b class="bad">−9.3</b> (−14.4 to −4.2); reasoning questions fall from 50.5 to 19.0. Keep +0.8 (−2.6 to +4.3). Log −0.6: it recalls more but forgets worse, since it keeps outdated values.</div></div>
@@ -1050,7 +1050,7 @@ document.querySelectorAll('[data-dep]').forEach(b=> b.onclick=()=>{ depMode=b.da
 function enterAnswers(){
   const data=[{k:'discard',v:65.0},{k:'replace',v:55.7},{k:'keep',v:65.8},{k:'log',v:64.5},{k:'full',v:28.4}];
   const svg=d3.select('#fama'); svg.selectAll('*').remove();
-  const m={t:20,r:10,b:40,l:40}, W=500-m.l-m.r, H=250-m.t-m.b;
+  const m={t:20,r:10,b:40,l:40}, W=500-m.l-m.r, H=230-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const x=d3.scaleBand().domain(data.map(d=>d.k)).range([0,W]).padding(0.35);
   const y=d3.scaleLinear().domain([0,80]).range([H,0]);
@@ -1060,6 +1060,23 @@ function enterAnswers(){
   g.selectAll('path.b').data(data).join('path').attr('class','b').attr('fill',d=>COND[d.k].c).attr('d',d=>roundTop(x(d.k)+(x.bandwidth()-bw)/2,H,bw,0))
     .transition().delay((d,i)=>T(150+i*150)).duration(T(600)).attrTween('d',d=>{const iv=d3.interpolate(0,d.v); return t=>roundTop(x(d.k)+(x.bandwidth()-bw)/2,y(iv(t)),bw,H-y(iv(t)));});
   g.selectAll('text.v').data(data).join('text').attr('class','v').attr('x',d=>x(d.k)+x.bandwidth()/2).attr('y',d=>y(d.v)-7).attr('text-anchor','middle').style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1));
+  /* paired difference from discard (E54) */
+  const DD=[{k:'replace',d:-9.3,lo:-14.4,hi:-4.2,ud:'21 up, 28 down',p:'0.39'},{k:'keep',d:0.8,lo:-2.6,hi:4.3,ud:'25 up, 19 down',p:'0.45'},
+            {k:'log',d:-0.6,lo:-5.1,hi:3.4,ud:'22 up, 29 down',p:'0.40'},{k:'full',d:-36.6,lo:-41.6,hi:-31.2,ud:'8 up, 71 down',p:'1e−13',s:'***'}];
+  const s2=d3.select('#fama-diff'); s2.selectAll('*').remove();
+  const m2={t:6,r:20,b:22,l:100}, W2=500-m2.l-m2.r, H2=150-m2.t-m2.b;
+  const g2=s2.append('g').attr('transform',`translate(${m2.l},${m2.t})`);
+  const y2=d3.scaleBand().domain(DD.map(r=>r.k)).range([0,H2]).padding(0.3);
+  const x2=d3.scaleLinear().domain([-45,10]).range([0,W2]);
+  g2.append('g').attr('class','axis').attr('transform',`translate(0,${H2})`).call(d3.axisBottom(x2).ticks(6).tickFormat(d=>(d>0?'+':'')+d).tickSize(-H2)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g2.append('line').attr('x1',x2(0)).attr('x2',x2(0)).attr('y1',0).attr('y2',H2).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
+  const cy=r=>y2(r.k)+y2.bandwidth()/2;
+  g2.selectAll('text.l').data(DD).join('text').attr('x',-10).attr('y',r=>cy(r)+4).attr('text-anchor','end').style('font','12.5px var(--f-body)').style('fill','var(--ink-2)').text(r=>r.k==='log'?'Log':COND[r.k].name);
+  g2.selectAll('line.ci').data(DD).join('line').attr('y1',cy).attr('y2',cy).attr('x1',r=>x2(r.lo)).attr('x2',r=>x2(r.hi)).attr('stroke',r=>COND[r.k].c).attr('stroke-width',3).attr('stroke-linecap','round');
+  g2.selectAll('circle.pt').data(DD).join('circle').attr('cy',cy).attr('cx',r=>x2(r.d)).attr('r',6).attr('fill',r=>COND[r.k].c).attr('stroke','var(--panel)').attr('stroke-width',2);
+  g2.selectAll('text.v').data(DD).join('text').style('paint-order','stroke').style('stroke','var(--panel)').style('stroke-width','5px').style('stroke-linejoin','round').attr('x',r=>x2(r.hi)+8).attr('y',r=>cy(r)+4).style('font','600 12px var(--f-body)').style('font-variant-numeric','tabular-nums').text(r=>(r.d>0?'+':'')+r.d.toFixed(1)+(r.s?' '+r.s:''));
+  g2.selectAll('rect.hit').data(DD).join('rect').attr('x',-m2.l).attr('width',W2+m2.l+m2.r).attr('y',r=>y2(r.k)).attr('height',y2.bandwidth()).attr('fill','transparent')
+    .on('mousemove',(e,r)=>showTip(e,`<b>${r.k==='log'?'Log':COND[r.k].name} − discard</b><br>${(r.d>0?'+':'')+r.d} FAMA points [${r.lo}, ${r.hi}]<br>per question: ${r.ud}; sign test p = ${r.p}`)).on('mouseleave',hideTip);
 }
 
 /* backup · per persona */
