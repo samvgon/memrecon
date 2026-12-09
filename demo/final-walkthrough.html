@@ -1072,11 +1072,11 @@ function enterAnswers(){
     .transition().delay((it,i)=>T(120+i*60)).duration(T(600)).attrTween('d',it=>{const iv=d3.interpolate(0,it.v); return t=>roundTop(bx(it),y(iv(t)),x1.bandwidth(),H-y(iv(t)));});
   g.selectAll('text.v').data(items).join('text').attr('class','v').attr('x',it=>bx(it)+x1.bandwidth()/2).attr('y',it=>y(it.v)-4).attr('text-anchor','middle').style('font','600 10.5px var(--f-body)').style('font-variant-numeric','tabular-nums').text(it=>Math.round(it.v));
   const lg=svg.append('g').attr('transform',`translate(${m.l},${230-10})`);
-  [['current facts mentioned (MPA)',1],['outdated facts avoided (FAA)',0.45]].forEach(([lab,o],i)=>{ const gx=i*220;
+  [['current facts mentioned',1],['outdated facts avoided',0.45]].forEach(([lab,o],i)=>{ const gx=i*220;
     lg.append('rect').attr('x',gx).attr('y',-9).attr('width',10).attr('height',10).attr('rx',2).attr('fill','var(--ink-3)').style('opacity',o);
     lg.append('text').attr('x',gx+15).attr('y',0).style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text(lab); });
   g.selectAll('rect.hit').data(data).join('rect').attr('x',d=>x(d.k)).attr('width',x.bandwidth()).attr('y',0).attr('height',H).attr('fill','transparent')
-    .on('mousemove',(e,d)=>showTip(e,`<b>${d.k==='log'?'Log':COND[d.k].name}</b> · FAMA ${d.f}<br>current facts mentioned (MPA): ${d.mpa}<br>outdated facts avoided (FAA): ${d.faa}`)).on('mouseleave',hideTip);
+    .on('mousemove',(e,d)=>showTip(e,`<b>${d.k==='log'?'Log':COND[d.k].name}</b> · FAMA ${d.f}<br>current facts mentioned: ${d.mpa}<br>outdated facts avoided: ${d.faa}`)).on('mouseleave',hideTip);
   /* paired difference from discard (E54) */
   const DD=[{k:'replace',f:55.7,d:-9.3,lo:-14.4,hi:-4.2,ud:'21 up, 28 down',p:'0.39'},{k:'keep',f:65.8,d:0.8,lo:-2.6,hi:4.3,ud:'25 up, 19 down',p:'0.45'},
             {k:'log',f:64.5,d:-0.6,lo:-5.1,hi:3.4,ud:'22 up, 29 down',p:'0.40'},{k:'full',f:28.4,d:-36.6,lo:-41.6,hi:-31.2,ud:'8 up, 71 down',p:'1e−13',s:'***'}];
