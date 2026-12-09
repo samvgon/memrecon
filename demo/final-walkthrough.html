@@ -516,8 +516,9 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <h2>The first rewrite does most of the damage</h2>
   <p class="lede"><b>Depth</b> counts how many times a memory has been rewritten, by the agent or by the user's own updates; a new note is depth 1. We expected loss to grow with depth. Under replace it appears at depth 2, the first rewrite, and does not keep growing.</p>
   <div class="toggle">Policy: <button class="btn" data-dep="replace" aria-pressed="true">replace</button><button class="btn" data-dep="keep" aria-pressed="false">keep</button></div>
-  <div class="card"><svg id="dep" viewBox="0 0 900 260" width="100%" role="img" aria-label="Share held at the end by depth group, policy vs the same probes under discard"></svg>
+  <div class="card"><svg id="dep" viewBox="0 0 900 290" width="100%" role="img" aria-label="Share held at the end by depth group, policy vs the same probes under discard"></svg>
     <div class="legend"><span><i style="background:var(--s1)"></i>same probes under discard</span><span><i id="dep-key" style="background:var(--s2)"></i><span id="dep-name">replace</span></span></div></div>
+  <p class="note">Each depth group is a different set of probes, and depth also counts the user’s own updates. Deeper groups have more of those, so fewer of their probes were rewritten by the agent. Compare each pair (the gap above it), not heights across groups.</p>
 </section>
 
 <!-- 6 · answers and cost -->
@@ -1009,13 +1010,15 @@ function drawDep(){
   const data=DEP[depMode];
   document.getElementById('dep-key').style.background=COND[depMode].c; document.getElementById('dep-name').textContent=COND[depMode].name;
   const svg=d3.select('#dep'); svg.selectAll('*').remove();
-  const m={t:24,r:20,b:46,l:48}, W=900-m.l-m.r, H=260-m.t-m.b;
+  const m={t:40,r:20,b:58,l:48}, W=900-m.l-m.r, H=290-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const x0=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.3);
   const x1=d3.scaleBand().domain(['base','v']).range([0,x0.bandwidth()]).padding(0.12);
   const y=d3.scaleLinear().domain([0,100]).range([H,0]);
   g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%').tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
-  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(10).tickFormat(d=>{const r=data.find(z=>z.g===d); return `depth ${d} · n = ${r.n}`;})).call(a=>a.select('.domain').attr('stroke','var(--ink-3)'));
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(10).tickFormat(d=>{const r=data.find(z=>z.g===d); return `depth ${d} · n = ${r.n}`;})).call(a=>a.select('.domain').attr('stroke','var(--ink-3)'))
+    .call(a=>a.selectAll('.tick').append('text').attr('y',34).attr('fill','var(--ink-3)').style('font','11.5px var(--f-body)').attr('text-anchor','middle').text(d=>{const r=data.find(z=>z.g===d); return `rewritten by the agent: ${Math.round(100*r.rw/r.n)}%`;}));
+  g.selectAll('text.gap').data(data).join('text').attr('class','gap').attr('x',d=>x0(d.g)+x0.bandwidth()/2).attr('y',d=>y(Math.max(d.base,d.v))-24).attr('text-anchor','middle').style('font','700 13px var(--f-body)').style('fill','var(--ink)').style('font-variant-numeric','tabular-nums').text(d=>{const gp=d.v-d.base; return (gp>0?'+':'−')+Math.abs(gp).toFixed(1)+' pts';});
   const bw=Math.min(70,x1.bandwidth());
   const items=data.flatMap(d=>[{d,k:'base',v:d.base,c:'var(--s1)'},{d,k:'v',v:d.v,c:COND[depMode].c}]);
   const xx=it=>x0(it.d.g)+x1(it.k)+(x1.bandwidth()-bw)/2;
