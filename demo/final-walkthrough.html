@@ -516,9 +516,9 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <h2>The first rewrite does most of the damage</h2>
   <p class="lede"><b>Depth</b> counts how many times a memory has been rewritten, by the agent or by the user's own updates; a new note is depth 1. We expected loss to grow with depth. Under replace it appears at depth 2, the first rewrite, and does not keep growing.</p>
   <div class="toggle">Policy: <button class="btn" data-dep="replace" aria-pressed="true">replace</button><button class="btn" data-dep="keep" aria-pressed="false">keep</button></div>
-  <div class="card"><svg id="dep" viewBox="0 0 900 290" width="100%" role="img" aria-label="Share held at the end by depth group, policy vs the same probes under discard"></svg>
-    <div class="legend"><span><i style="background:var(--s1)"></i>same probes under discard</span><span><i id="dep-key" style="background:var(--s2)"></i><span id="dep-name">replace</span></span></div></div>
-  <p class="note">Each depth group is a different set of probes, and depth also counts the user’s own updates. Deeper groups have more of those, so fewer of their probes were rewritten by the agent. Compare each pair (the gap above it), not heights across groups.</p>
+  <div class="card"><svg id="dep" viewBox="0 0 900 290" width="100%" role="img" aria-label="Difference from discard on the same probes, by depth group"></svg>
+    <div class="legend"><span><i id="dep-key" style="background:var(--s2)"></i><span id="dep-name">replace</span></span></div></div>
+  <p class="note">Each depth group is a different set of probes, and depth also counts the user’s own updates. Deeper groups have more of those, so fewer of their probes were rewritten by the agent. Each bar is the difference from discard on the same probes, so a group’s own baseline drops out.</p>
 </section>
 
 <!-- 6 · answers and cost -->
@@ -1007,26 +1007,29 @@ const DEP = {
 let depMode='replace';
 function enterDepth(){ drawDep(); }
 function drawDep(){
-  const data=DEP[depMode];
-  document.getElementById('dep-key').style.background=COND[depMode].c; document.getElementById('dep-name').textContent=COND[depMode].name;
+  const data=DEP[depMode], col=COND[depMode].c, nm=COND[depMode].name.toLowerCase();
+  document.getElementById('dep-key').style.background=col; document.getElementById('dep-name').textContent=`${COND[depMode].name} minus discard, same probes`;
   const svg=d3.select('#dep'); svg.selectAll('*').remove();
-  const m={t:40,r:20,b:58,l:48}, W=900-m.l-m.r, H=290-m.t-m.b;
+  const m={t:20,r:20,b:58,l:64}, W=900-m.l-m.r, H=290-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
-  const x0=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.3);
-  const x1=d3.scaleBand().domain(['base','v']).range([0,x0.bandwidth()]).padding(0.12);
-  const y=d3.scaleLinear().domain([0,100]).range([H,0]);
-  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(5).tickFormat(d=>d+'%').tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
-  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(10).tickFormat(d=>{const r=data.find(z=>z.g===d); return `depth ${d} · n = ${r.n}`;})).call(a=>a.select('.domain').attr('stroke','var(--ink-3)'))
-    .call(a=>a.selectAll('.tick').append('text').attr('y',34).attr('fill','var(--ink-3)').style('font','11.5px var(--f-body)').attr('text-anchor','middle').text(d=>{const r=data.find(z=>z.g===d); return `rewritten by the agent: ${Math.round(100*r.rw/r.n)}%`;}));
-  g.selectAll('text.gap').data(data).join('text').attr('class','gap').attr('x',d=>x0(d.g)+x0.bandwidth()/2).attr('y',d=>y(Math.max(d.base,d.v))-24).attr('text-anchor','middle').style('font','700 13px var(--f-body)').style('fill','var(--ink)').style('font-variant-numeric','tabular-nums').text(d=>{const gp=d.v-d.base; return (gp>0?'+':'−')+Math.abs(gp).toFixed(1)+' pts';});
-  const bw=Math.min(70,x1.bandwidth());
-  const items=data.flatMap(d=>[{d,k:'base',v:d.base,c:'var(--s1)'},{d,k:'v',v:d.v,c:COND[depMode].c}]);
-  const xx=it=>x0(it.d.g)+x1(it.k)+(x1.bandwidth()-bw)/2;
-  g.selectAll('path.b').data(items).join('path').attr('class','b').attr('fill',it=>it.c).attr('d',it=>roundTop(xx(it),H,bw,0))
-    .transition().delay((it,i)=>T(100+i*80)).duration(T(600)).attrTween('d',it=>{const iv=d3.interpolate(0,it.v); return t=>roundTop(xx(it),y(iv(t)),bw,H-y(iv(t)));});
-  g.selectAll('text.v').data(items).join('text').attr('class','v').attr('x',it=>xx(it)+bw/2).attr('y',it=>y(it.v)-6).attr('text-anchor','middle').style('font','600 12px var(--f-body)').style('font-variant-numeric','tabular-nums').text(it=>it.v.toFixed(1));
-  g.selectAll('rect.hit').data(data).join('rect').attr('class','hit').attr('x',d=>x0(d.g)).attr('width',x0.bandwidth()).attr('y',0).attr('height',H).attr('fill','transparent')
-    .on('mousemove',(e,d)=>showTip(e,`<b>Depth ${d.g}</b> · ${d.n} probes<br>${COND[depMode].name}: ${d.v}% held<br>same probes under discard: ${d.base}%<br>rewritten at least once: ${d.rw}`)).on('mouseleave',hideTip);
+  const x=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.45);
+  const y=d3.scaleLinear().domain([-30,10]).range([H,0]);
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4).tickFormat(d=>(d>0?'+':'')+d+' pts').tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.append('line').attr('x1',0).attr('x2',W).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
+  g.append('text').attr('x',W).attr('y',y(0)-6).attr('text-anchor','end').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text('discard');
+  const ax=g.append('g').attr('transform',`translate(0,${H})`);
+  data.forEach(d=>{ const cx=x(d.g)+x.bandwidth()/2;
+    ax.append('text').attr('x',cx).attr('y',18).attr('text-anchor','middle').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(`depth ${d.g} · n = ${d.n}`);
+    ax.append('text').attr('x',cx).attr('y',36).attr('text-anchor','middle').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text(`rewritten by the agent: ${Math.round(100*d.rw/d.n)}%`); });
+  const gap=d=>+(d.v-d.base).toFixed(1), bw=Math.min(90,x.bandwidth());
+  const bx=d=>x(d.g)+(x.bandwidth()-bw)/2;
+  const rectFor=(d,v)=>{ const y0=y(0), y1=y(v); return {y:Math.min(y0,y1), h:Math.abs(y1-y0)}; };
+  g.selectAll('rect.b').data(data).join('rect').attr('class','b').attr('x',bx).attr('width',bw).attr('rx',3).attr('fill',col).attr('y',y(0)).attr('height',0)
+    .transition().delay((d,i)=>T(100+i*120)).duration(T(600)).attr('y',d=>rectFor(d,gap(d)).y).attr('height',d=>rectFor(d,gap(d)).h);
+  g.selectAll('text.v').data(data).join('text').attr('class','v').attr('x',d=>bx(d)+bw/2).attr('y',d=>gap(d)<0?y(gap(d))+16:y(gap(d))-6).attr('text-anchor','middle')
+    .style('font','700 13px var(--f-body)').style('font-variant-numeric','tabular-nums').style('fill','var(--ink)').text(d=>(gap(d)>0?'+':'−')+Math.abs(gap(d)).toFixed(1));
+  g.selectAll('rect.hit').data(data).join('rect').attr('class','hit').attr('x',d=>x(d.g)).attr('width',x.bandwidth()).attr('y',0).attr('height',H).attr('fill','transparent')
+    .on('mousemove',(e,d)=>showTip(e,`<b>Depth ${d.g}</b> · ${d.n} probes<br>held under ${nm}: ${d.v}%<br>same probes under discard: ${d.base}%<br>rewritten by the agent: ${d.rw} of ${d.n}`)).on('mouseleave',hideTip);
 }
 document.querySelectorAll('[data-dep]').forEach(b=> b.onclick=()=>{ depMode=b.dataset.dep;
   document.querySelectorAll('[data-dep]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); drawDep(); });
