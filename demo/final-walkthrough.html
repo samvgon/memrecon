@@ -466,6 +466,22 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .fama-pair{gap:28px;align-items:stretch}
 .fama-pair>div{display:flex;flex-direction:column}
 .fama-pair>div>svg{margin-top:auto}
+
+.err-nums{margin-bottom:12px}
+.err-nums .card{padding:10px 16px}
+.eb-row{display:grid;grid-template-columns:190px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);margin-top:4px}
+.eb-tr{height:12px}
+.eb-tr i{display:block;height:100%;background:var(--s2);border-radius:0 2px 2px 0;min-width:2px}
+.eb-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.ew-bar{display:flex;gap:2px;height:30px;margin-top:10px}
+.ew-bar i{display:flex;align-items:center;justify-content:center;font:700 13px var(--f-body);font-style:normal;color:#fff;background:var(--s2);border-radius:3px}
+.ew-bar i.ew-later{background:#a8431b}
+.ew-key{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.ew-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s2);margin-right:6px;vertical-align:-1px}
+.ew-sw.ew-later{background:#a8431b}
+#errors .arrow{font-size:12px;margin:4px 0}
+#errors .mem{font-size:12px;padding:6px 8px}
+#errors .note{margin-top:6px}
 </style></head><body>
 
 <div class="wrap">
@@ -589,25 +605,26 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 <section class="scene" id="errors" data-name="What goes wrong" hidden>
   <p class="kicker">Error analysis</p>
   <h2>How a rewrite loses a detail</h2>
-  <p class="lede">48 sampled cases, read with every version of each memory. Of 28 replace losses, none was a grading error, and 16 happened one step later: the user's next update was written from the rewritten text.</p>
+  <p class="lede">48 sampled cases, read with every version of each memory. None of replace’s 28 losses were grading errors.</p>
+  <div class="grid2 err-nums"><div class="card"><div class="label">What happened · replace’s 28 sampled losses</div><div class="eb-row"><span>lost a detail</span><div class="eb-tr"><i style="width:46.4%"></i></div><b>13</b></div><div class="eb-row"><span>made vaguer</span><div class="eb-tr"><i style="width:21.4%"></i></div><b>6</b></div><div class="eb-row"><span>merged into another memory</span><div class="eb-tr"><i style="width:17.9%"></i></div><b>5</b></div><div class="eb-row"><span>changed a value</span><div class="eb-tr"><i style="width:14.3%"></i></div><b>4</b></div><div class="eb-row"><span>invented a detail</span><div class="eb-tr"><i style="width:0.0%"></i></div><b>0</b></div><div class="eb-row"><span>grading error</span><div class="eb-tr"><i style="width:0.0%"></i></div><b>0</b></div></div><div class="card"><div class="label">When the detail was lost</div><div class="ew-bar"><i style="flex:12">12</i><i class="ew-later" style="flex:16">16</i></div><div class="ew-key"><span><i class="ew-sw"></i>in the rewrite itself</span><span><i class="ew-sw ew-later"></i>one step later: the user’s next update was written from the rewrite</span></div><p class="note" style="margin:10px 0 0">Under keep the original stays beside the rewrite; none of the sampled copies that differ contradicts it. Labels are a first pass, being checked.</p></div></div>
   <div class="grid3">
     <div class="card"><div class="label">1 · Narrowed to the current request</div>
       <div class="mem"><small>before</small>"The user's key stakeholders include <span class="hl">Technology Integration Partners</span>, the Audience Development Team, and the Regional Media Operations Team."</div>
       <div class="arrow">↓ user: "Please remove 'Regional Media Operations Team' from the stakeholders."</div>
       <div class="mem"><small>after (replace)</small>"The user previously identified the Regional Media Operations Team as a key stakeholder…, but has now requested to remove them from the stakeholders list."</div>
-      <p class="note">The memory becomes a note about the request at hand; the update that follows is written from it, and the other stakeholders are gone for good.</p></div>
+      <p class="note">The memory becomes a note about the request at hand; the update that follows is written from it, and the other stakeholders are lost.</p></div>
     <div class="card"><div class="label">2 · Overwritten by a similar, newer event</div>
       <div class="mem"><small>before</small>"The user spent <span class="good">$9.84</span> on lunch on 2025-06-02."</div>
       <div class="arrow">↓ recalled and rewritten in session 47</div>
       <div class="mem"><small>after (replace)</small>"The user spent <span class="bad">$13.83</span> on lunch on 2025-06-03."</div>
-      <p class="note">The rewrite describes a different, later lunch; the stored one is gone, as in the breakfast example.</p></div>
+      <p class="note">The rewrite describes a different, later lunch; the stored one is gone.</p></div>
     <div class="card"><div class="label">3 · Compressed</div>
       <div class="mem"><small>before</small>"…Henrik Lindström (VP Regional Operations), …, Marcus Weber (<span class="hl">Plant Manager - Munich</span>), and David Okonkwo (Director of Engineering)…"</div>
       <div class="arrow">↓ recalled and rewritten in session 92</div>
       <div class="mem"><small>after (replace)</small>"…attendees such as Fatima Al-Rashid, Kenji Tanaka, Henrik Lindström, …, Marcus Weber, and David Okonkwo…"</div>
       <p class="note">Names survive, titles and qualifiers ("for the upcoming 6 months") do not.</p></div>
   </div>
-  <p class="note">Tally of replace's 28 sampled losses: lost detail 13, made vaguer 6, merged into another memory 5, changed value 4, invented 0, grader missed 0 (labels drafted, being checked). Under keep the original stays beside the rewrite; none of the sampled differing copies contradicts it.</p>
+  
 </section>
 
 <!-- 8 · takeaways -->
