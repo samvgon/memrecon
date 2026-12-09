@@ -104,7 +104,7 @@ ul.take li{font-size:17px}
 <section class="scene" id="question" data-name="The question">
   <p class="kicker">The question</p>
   <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">Some memory agents rewrite a memory each time they recall it, to fit the conversation. Like a human memory recalled again and again, a stored rewrite can drift from what the user said. One real memory from our held-out data:</p>
+  <p class="lede">When something is said, you can't know which details will matter later, or which will change. So some memory agents wait: they rewrite a memory when they recall it, to fit what it's needed for. That's the appeal; as with human memory, it's also the risk. One real memory from our held-out data:</p>
   <div class="timeline">
     <div class="card reveal off" data-step="0" style="border-top-color:var(--s1)"><div class="label">Session 35 · the user says</div>
       <div class="mono">"…I also grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div>
@@ -191,6 +191,7 @@ ul.take li{font-size:17px}
       <div><div class="label">What keep costs</div>
         <div class="grid2" style="gap:10px"><div><div class="stat">+43%</div><div class="note" style="margin-top:4px">memory stored (18.1k vs 12.6k characters per persona)</div></div>
         <div><div class="stat">+14%</div><div class="note" style="margin-top:4px">text shown when answering (≈2,150 vs 1,880 tokens)</div></div></div></div>
+      <div><div class="label">The upside of rewriting</div><div style="font-size:15px">With keep, outdated facts came up less often (forgetting accuracy 98 vs 92) while current ones held (67 vs 68). Keep's extra memory is mostly extra copies of real facts: 85% of kept copies still hold a current user detail.</div></div>
       <div><div class="label">Full-history reading</div><div style="font-size:15px">The same model reading the whole week (≈38,500 tokens) scores 28.4, far below every memory condition.</div></div>
     </div>
   </div>
@@ -224,10 +225,10 @@ ul.take li{font-size:17px}
 <!-- 8 · takeaways -->
 <section class="scene" id="takeaways" data-name="Takeaways" hidden>
   <p class="kicker">Takeaways</p>
-  <h2>Don't let the agent overwrite memories with unchecked rewrites</h2>
+  <h2>Keep the benefits of rewriting; check before storing</h2>
   <ul class="take">
     <li><b>Replacing</b> a memory with the agent's own rewrite loses user-stated details: −11 points on all probes, −29 on rewritten ones, −9 FAMA. Every held-out persona loses details under replace.</li>
-    <li><b>Keeping</b> the rewrite beside the original loses nothing measurable, but stores 43% more, and leaves copies that disagree.</li>
+    <li><b>Keeping</b> the rewrite beside the original loses nothing measurable and forgets outdated facts better, but stores 43% more, mostly extra copies of the same facts.</li>
     <li>The damage comes with the <b>first</b> rewrite, which suggests a check has to run on every write-back, not only on deep memories.</li>
   </ul>
   <div class="road" style="margin-top:24px">
@@ -250,13 +251,15 @@ ul.take li{font-size:17px}
 <section class="scene" id="beyond" data-name="Backup: beyond Memora" data-backup hidden>
   <p class="kicker">Backup · beyond Memora</p>
   <h2>What would test this further</h2>
-  <div class="grid3">
+  <div class="grid2">
     <div class="card"><div class="label">Memory already helps at 39k tokens</div>
       <div style="font-size:15px">The same model reading the whole week (about 39,000 tokens) scores 28.4 FAMA; with memory, about 65. Our question is which write policy keeps what the user said, not whether memory helps.</div></div>
     <div class="card"><div class="label">A second dataset: OOLONG</div>
       <div style="font-size:15px">Counting, aggregation and timeline questions over long real transcripts (Bertsch et al., 2025). Its state changes over time but carries no labelled record of each change, so drift would be measured through its answers, not detail by detail as with Memora. Rewrites that merge two similar events or take a newer event's value, as we saw, are exactly what break a count.</div></div>
     <div class="card"><div class="label">Longer histories, other model sizes</div>
       <div style="font-size:15px">Longer histories mean more rewrites per memory, where the depth question gets sharper. A cheaper hosted model would make that affordable; a second, smaller local model is already set up as a size check.</div></div>
+    <div class="card"><div class="label">Consolidate instead of copying</div>
+      <div style="font-size:15px">Instead of many copies, tidy each day's memories into one cleaner version of what is known, with a strength that shapes what is recalled first, much like consolidation during sleep. A more informed kind of compaction; a separate question.</div></div>
   </div>
 </section>
 
