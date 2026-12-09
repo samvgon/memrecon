@@ -518,7 +518,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <div class="toggle">Policy: <button class="btn" data-dep="replace" aria-pressed="true">replace</button><button class="btn" data-dep="keep" aria-pressed="false">keep</button></div>
   <div class="card"><svg id="dep" viewBox="0 0 900 290" width="100%" role="img" aria-label="Difference from discard on the same probes, by depth group"></svg>
     <div class="legend"><span><i id="dep-key" style="background:var(--s2)"></i><span id="dep-name">replace</span></span></div></div>
-  <p class="note">Each depth group is a different set of probes, and depth also counts the user’s own updates. Deeper groups have more of those, so fewer of their probes were rewritten by the agent. Each bar is the difference from discard on the same probes, so a group’s own baseline drops out.</p>
+  <p class="note">Each depth group is a different set of probes, and depth also counts the user’s own updates. Deeper groups have more of those, so fewer of their probes were rewritten by the agent. Each bar is the difference from discard on the same probes, so a group’s own baseline drops out. *** p < 0.001 · * p < 0.05: sign test per group, Holm-adjusted across the 8 groups (exploratory, not pre-registered).</p>
 </section>
 
 <!-- 6 · answers and cost -->
@@ -1001,8 +1001,8 @@ document.querySelectorAll('[data-fid]').forEach(b=> b.onclick=()=>{ fidMode=b.da
 
 /* 5 · depth */
 const DEP = {
-  replace:[{g:'1',n:608,base:92.8,v:93.6,rw:15},{g:'2',n:389,base:87.4,v:63.5,rw:319},{g:'3',n:173,base:93.1,v:78.6,rw:91},{g:'4+',n:197,base:92.9,v:70.1,rw:86}],
-  keep:[{g:'1',n:657,base:91.8,v:94.5,rw:43},{g:'2',n:331,base:88.8,v:83.7,rw:297},{g:'3',n:177,base:91.5,v:89.8,rw:116},{g:'4+',n:202,base:93.6,v:94.6,rw:115}]
+  replace:[{g:'1',n:608,base:92.8,v:93.6,rw:15,p:'1'},{g:'2',n:389,base:87.4,v:63.5,rw:319,s:'***',p:'3e−17'},{g:'3',n:173,base:93.1,v:78.6,rw:91,s:'***',p:'7e−5'},{g:'4+',n:197,base:92.9,v:70.1,rw:86,s:'***',p:'1e−9'}],
+  keep:[{g:'1',n:657,base:91.8,v:94.5,rw:43,s:'*',p:'0.011'},{g:'2',n:331,base:88.8,v:83.7,rw:297,s:'*',p:'0.024'},{g:'3',n:177,base:91.5,v:89.8,rw:116,p:'1'},{g:'4+',n:202,base:93.6,v:94.6,rw:115,p:'1'}]
 };
 let depMode='replace';
 function enterDepth(){ drawDep(); }
@@ -1027,9 +1027,9 @@ function drawDep(){
   g.selectAll('rect.b').data(data).join('rect').attr('class','b').attr('x',bx).attr('width',bw).attr('rx',3).attr('fill',col).attr('y',y(0)).attr('height',0)
     .transition().delay((d,i)=>T(100+i*120)).duration(T(600)).attr('y',d=>rectFor(d,gap(d)).y).attr('height',d=>rectFor(d,gap(d)).h);
   g.selectAll('text.v').data(data).join('text').attr('class','v').attr('x',d=>bx(d)+bw/2).attr('y',d=>gap(d)<0?y(gap(d))+16:y(gap(d))-6).attr('text-anchor','middle')
-    .style('font','700 13px var(--f-body)').style('font-variant-numeric','tabular-nums').style('fill','var(--ink)').text(d=>(gap(d)>0?'+':'−')+Math.abs(gap(d)).toFixed(1));
+    .style('font','700 13px var(--f-body)').style('font-variant-numeric','tabular-nums').style('fill','var(--ink)').text(d=>(gap(d)>0?'+':'−')+Math.abs(gap(d)).toFixed(1)+(d.s?' '+d.s:''));
   g.selectAll('rect.hit').data(data).join('rect').attr('class','hit').attr('x',d=>x(d.g)).attr('width',x.bandwidth()).attr('y',0).attr('height',H).attr('fill','transparent')
-    .on('mousemove',(e,d)=>showTip(e,`<b>Depth ${d.g}</b> · ${d.n} probes<br>held under ${nm}: ${d.v}%<br>same probes under discard: ${d.base}%<br>rewritten by the agent: ${d.rw} of ${d.n}`)).on('mouseleave',hideTip);
+    .on('mousemove',(e,d)=>showTip(e,`<b>Depth ${d.g}</b> · ${d.n} probes<br>held under ${nm}: ${d.v}%<br>same probes under discard: ${d.base}%<br>rewritten by the agent: ${d.rw} of ${d.n}<br>sign test, Holm-adjusted: p = ${d.p}`)).on('mouseleave',hideTip);
 }
 document.querySelectorAll('[data-dep]').forEach(b=> b.onclick=()=>{ depMode=b.dataset.dep;
   document.querySelectorAll('[data-dep]').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false')); drawDep(); });
