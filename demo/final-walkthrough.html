@@ -538,7 +538,7 @@ body.show-bk .dots{gap:3px} body.show-bk .dots button{width:9px}
 <header>
   <div class="brand">Keep, Discard, or Verify<span>CS329Z midway · Sam Goncalves</span></div>
   <nav class="dots" id="dots" aria-label="Scenes"></nav>
-  <div class="nav"><button class="btn" id="rehearse" aria-label="Play or pause the timed run (P)" title="Play / pause the timed run (P)"><span id="rh-ic">▶</span><span class="rh-bar"><i id="rh-fill"></i></span></button><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
+  <div class="nav"><button class="btn" id="rehearse" aria-label="Play or pause the timed run (space or P)" title="Play / pause the timed run (space or P)"><span id="rh-ic">▶</span><span class="rh-bar"><i id="rh-fill"></i></span></button><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
 </header>
 <main>
 
@@ -1049,7 +1049,7 @@ function rhTick(now){ if(!RH.on) return; RH.t+= (now-RH.last)/1000; RH.last=now;
 function rhToggle(){ RH.on=!RH.on; if(RH.on){ RH.last=performance.now(); RH.raf=requestAnimationFrame(rhTick); } else cancelAnimationFrame(RH.raf); rhPaint(); }
 function rhReset(){ RH.on=false; cancelAnimationFrame(RH.raf); RH.t=0; RH.done=new Set(); rhPaint(); }
 document.getElementById('rehearse').onclick=rhToggle;
-addEventListener('keydown',e=>{ if((e.key==='p'||e.key==='P') && !e.target.closest('input,textarea')){ e.preventDefault(); rhToggle(); } });
+addEventListener('keydown',e=>{ if((e.key==='p'||e.key==='P'||e.key===' ') && !e.target.closest('input,textarea,select')){ e.preventDefault(); if(e.repeat) return; rhToggle(); } });
 
 (function buildToc(){ const grid=document.getElementById('toc-grid');
   scenes.forEach((sc,i)=>{ if(i===0) return; const k=sc.querySelector('.kicker'), h=sc.querySelector('h1,h2');
@@ -1060,7 +1060,7 @@ addEventListener('keydown', e=>{ if(e.key==='Home'||e.key==='Escape'){ e.prevent
 document.getElementById('next').onclick=()=>go(cur+1);
 addEventListener('keydown', e=>{ if(e.target.closest('input,textarea')) return;
   const fc=FLOWCTL[scenes[cur].id];
-  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); if(!(fc && fc.next())) go(cur+1); }
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); if(!(fc && fc.next())) go(cur+1); }
   if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); if(!(fc && fc.prev())) go(cur-1); } });
 
 /* Final results scenes (from demo/final.html) */
