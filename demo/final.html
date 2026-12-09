@@ -89,6 +89,11 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 ul.take{margin:0;padding-left:20px;display:grid;gap:10px;max-width:70ch}
 ul.take li{font-size:17px}
 .foot{font-size:12px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:8px;margin-top:16px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch;margin-top:26px}
+.flow .arr{align-self:center;font:500 28px var(--f-display);color:var(--ink-3)}
+@media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow .arr{transform:rotate(90deg);justify-self:center}}
+.card.big{padding:20px 22px}
+.say{font-family:var(--f-display);font-size:clamp(20px,2.3vw,26px);line-height:1.25;font-weight:500}
 @media (prefers-reduced-motion: reduce){.reveal{transition:none}}
 </style>
 
@@ -104,24 +109,27 @@ ul.take li{font-size:17px}
 <section class="scene" id="question" data-name="The question">
   <p class="kicker">The question</p>
   <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">When something is said, you can't know which details will matter later, or which will change. So some memory agents wait: they rewrite a memory when they recall it, to fit what it's needed for. That's the appeal; as with human memory, it's also the risk. One real memory from our held-out data:</p>
-  <div class="timeline">
-    <div class="card reveal off" data-step="0" style="border-top-color:var(--s1)"><div class="label">Session 35 · the user says</div>
-      <div class="mono">"…I also grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div>
-      <div class="mem"><small>stored memory · depth 1</small>"The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>."</div></div>
-    <div class="card reveal off" data-step="1" style="border-top-color:var(--s2)"><div class="label">Session 73 · recalled and rewritten</div>
-      <div class="mono" id="q-turn73" style="color:var(--ink-2)">User: "…like the $5.81 I spent on breakfast this morning…"</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 2</small>"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div></div>
-    <div class="card reveal off" data-step="2" style="border-top-color:var(--s2)"><div class="label">Session 136 · recalled again</div>
-      <div class="mono" id="q-turn136" style="color:var(--ink-2)">User: "…I just spent $15.75 on breakfast this morning."</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 3</small>"The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025."</div></div>
+  <p class="lede">Agents rewrite a memory when they recall it. If they store the rewrite, does the memory drift?</p>
+  <div class="flow">
+    <div class="card big reveal off" data-step="0"><div class="label">Session 35 · user</div><div class="say">"…breakfast cost <span class="good">$7.52</span>"</div></div>
+    <div class="arr reveal off" data-step="1">→</div>
+    <div class="card big reveal off" data-step="1"><div class="label">Session 73 · user</div><div class="say">"…the <span class="hl">$5.81</span> I spent on breakfast…"</div></div>
+    <div class="arr reveal off" data-step="2">→</div>
+    <div class="card big reveal off" data-step="2" style="border-color:var(--bad)"><div class="label">Stored rewrite</div><div class="say">"spent <span class="bad">$5.81</span> on breakfast"</div></div>
   </div>
-  <div class="grid3 reveal off" data-step="3" style="margin-top:14px">
-    <div class="card"><div class="label">Rewrite at recall, don't keep it</div><div style="font-size:15px">JitMem, MemHarness, ReMe</div></div>
-    <div class="card"><div class="label">Keep it only after a check</div><div style="font-size:15px">TierMem verifies against a raw log first</div></div>
-    <div class="card"><div class="label">Repeated LLM rewriting distorts</div><div style="font-size:15px">Mohamed et al. 2025; Zhang et al. 2026</div></div>
+  <p class="note reveal off" data-step="3" style="font-size:16px">Thrown away instead, the memory still says <span class="good">$7.52</span>.</p>
+</section>
+
+<!-- 1b · prior work -->
+<section class="scene" id="prior" data-name="Prior work" hidden>
+  <p class="kicker">Where this sits</p>
+  <h2>Rewriting at recall exists; keeping it unchecked is untested</h2>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card big"><div class="label">Rewrite, then discard</div><div class="say">JitMem · MemHarness · ReMe</div></div>
+    <div class="card big"><div class="label">Rewrite, keep after a check</div><div class="say">TierMem</div></div>
+    <div class="card big" style="border:2px solid var(--s1);background:var(--chip)"><div class="label" style="color:var(--s1)">Rewrite, keep unchecked</div><div class="say">This project</div></div>
   </div>
-  <p class="note reveal off" data-step="4">A newer breakfast came up and the rewrite took its price; thrown away instead, the memory still says $7.52 at the end of the week. <b>Open question:</b> does keeping the agent's own unchecked rewrite lose what the user said, compared with throwing it away?</p>
+  <p class="note" style="font-size:15px">Repeated LLM rewriting is known to distort text (Mohamed et al., 2025; Zhang et al., 2026).</p>
 </section>
 
 <!-- 2 · the system -->
@@ -323,7 +331,7 @@ function roundRight(x0,y0,w,h){ const r=Math.min(4,w,h/2); return `M${x0},${y0}H
 function enterQuestion(){
   const steps=[...document.querySelectorAll('#question .reveal')];
   steps.forEach(s=>s.classList.add('off'));
-  steps.forEach((s,k)=> timers.push(setTimeout(()=>s.classList.remove('off'), T(500+k*1400))));
+  steps.forEach(s=> timers.push(setTimeout(()=>s.classList.remove('off'), T(500+(+s.dataset.step||0)*1600))));
 }
 
 /* 2 · pipeline and the three policies */
