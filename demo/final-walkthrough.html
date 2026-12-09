@@ -516,6 +516,12 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .dd-row .dd-1{background:color-mix(in srgb,var(--c) 48%,var(--panel));color:var(--ink)}
 .dd-row .dd-2{background:color-mix(in srgb,var(--c) 78%,var(--panel));color:#fff}
 .dd-row .dd-3{background:color-mix(in srgb,var(--c) 100%,#000 22%);color:#fff}
+
+.rv{transition:opacity .5s ease, transform .5s ease}
+.rv.off{opacity:0;transform:translateY(8px)}
+.gr{transition:clip-path .8s cubic-bezier(.2,.7,.2,1);clip-path:inset(0 0 0 0)}
+.gr.off{clip-path:inset(0 100% 0 0)}
+@media (prefers-reduced-motion: reduce){.rv,.gr{transition:none}}
 </style></head><body>
 
 <div class="wrap">
@@ -1599,9 +1605,36 @@ function setRV(v){ document.getElementById('rv-all').hidden=v!=='all'; document.
   document.querySelectorAll('[data-rv]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.rv===v?'true':'false'));
   if(typeof d3==='undefined') return; if(v==='all') drawRet(); else drawKinds(); }
 document.querySelectorAll('[data-rv]').forEach(b=> b.onclick=()=>setRV(b.dataset.rv));
+
+/* entrance effects for How we measure, Error analysis, Takeaways */
+function stagger(els, start, step){ els.forEach(el=>el.classList.add('rv','off')); els.forEach((el,i)=>timers.push(setTimeout(()=>el.classList.remove('off'), T(start+i*step)))); }
+function growIn(els, start, step){ els.forEach(el=>{ el.classList.add('gr','off'); }); els.forEach((el,i)=>timers.push(setTimeout(()=>el.classList.remove('off'), T(start+i*step)))); }
+function enterMeasure(){
+  const sc=document.getElementById('measure');
+  const flow=[...sc.querySelectorAll('.mflow > *')], chips=[...sc.querySelectorAll('.m-out > span')];
+  stagger(flow,150,220);
+  stagger(chips,150+flow.length*220,260);
+  stagger([...sc.querySelectorAll('.grid2 > .card'), sc.querySelector('.m-cmp'), sc.querySelector('.m-fair')].filter(Boolean),150+flow.length*220+chips.length*260+150,200);
+}
+function enterErrors(){
+  const sc=document.getElementById('errors');
+  growIn([...sc.querySelectorAll('.eb-tr i')],200,40);
+  growIn([...sc.querySelectorAll('.ew-bar')],350,200);
+  stagger([...sc.querySelectorAll('.grid3 > .card, .err-nums ~ .grid3 > .card')],900,250);
+}
+function enterTake(){
+  const sc=document.getElementById('takeaways');
+  stagger([...sc.querySelectorAll('.tk > .card')],150,300);
+  stagger([...sc.querySelectorAll('.road > .card')],1150,150);
+  const n=sc.querySelector('.tk-r .tk-n'); if(n){ const sm=n.querySelector('small'); const tn=n.firstChild; let v=0;
+    timers.push(setTimeout(function tick(){ v=Math.min(11,v+1); tn.nodeValue='−'+v+' '; if(v<11) timers.push(setTimeout(tick,T(45))); },T(250))); }
+}
 function enter(id){
   if(typeof stopFlows==='function') stopFlows();
   if(id==='question') enterQuestion();
+  if(id==='measure') enterMeasure();
+  if(id==='errors') enterErrors();
+  if(id==='takeaways') enterTake();
   if(FLOWCTL[id]) FLOWCTL[id].reset();
   if(typeof d3==='undefined'){ return; }
   if(id==='system'){ step=0; renderPolicies(false); drawPipe(); }
