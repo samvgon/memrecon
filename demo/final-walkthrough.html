@@ -330,7 +330,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .ptr{position:relative;height:14px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:4px}
 .ptr i{position:absolute;left:0;top:0;bottom:0;background:var(--ink-3);border-radius:0 4px 4px 0}
 .pb-m .ptr i{background:var(--s1)} .pb-m .pn,.pchg .pb-m b{color:var(--s1)}
-.pchg{display:grid;gap:8px} .pchg div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:14px}
+.pchg{display:grid;gap:8px} .pchg div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;font-size:14px}
 .xb{display:inline-block;font:700 10.5px var(--f-body);letter-spacing:.07em;text-transform:uppercase;padding:2px 7px;border-radius:5px;margin-right:8px;vertical-align:1px}
 .xb-paper{background:var(--chip);color:var(--ink-2);border:1px solid var(--line)}
 .srcs{margin:14px 0 0;font-size:12.5px;color:var(--ink-3)} .srcs .label{margin-right:8px}
@@ -371,43 +371,11 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   </div>
 </section>
 
-<!-- 1b · prior work -->
+<!-- prior work (from the paper video's problem slide) -->
 <section class="scene" id="prior" data-name="Prior work" hidden>
-  <p class="kicker">Where this sits</p>
-  <h2>Rewriting at recall exists; keeping it unchecked is untested</h2>
-  <div class="grid3" style="margin-top:20px">
-    <div class="card big"><div class="label">Rewrite, then discard</div><div class="say">JitMem · MemHarness · ReMe</div></div>
-    <div class="card big"><div class="label">Rewrite, keep after a check</div><div class="say">TierMem</div></div>
-    <div class="card big" style="border:2px solid var(--s1);background:var(--chip)"><div class="label" style="color:var(--s1)">Rewrite, keep unchecked</div><div class="say">This project</div></div>
-  </div>
-  <p class="note" style="font-size:15px">Repeated LLM rewriting is known to distort text (Mohamed et al., 2025; Zhang et al., 2026).</p>
-</section>
-
-<!-- turn -->
-<section class="scene" id="turn" data-name="Anatomy of a turn" hidden>
-  <p class="kicker">Step by step</p>
-  <h2>What happens to one user message</h2>
-  <p class="lede">A real turn from our development data, followed through every step of the system. Use the step buttons or the arrow keys; click any box to jump to it.</p>
-  <div class="flowwrap">
-    <div class="card" style="padding:10px 12px;overflow-x:auto"><svg id="fl-turn" class="flowsvg" style="min-width:640px" role="img" aria-label="Flow of one user turn through recall, ingestion and answering"></svg></div>
-    <div class="card fpanel" id="fp-turn"><div class="fctl"><button class="btn" data-f="prev">← step</button><button class="btn" data-f="next">step →</button><button class="btn" data-f="replay" aria-label="Replay this step">↻ replay</button><span class="count"></span></div><div class="fbody"></div></div>
-  </div>
-</section>
-
-<!-- prep -->
-<section class="scene" id="prep-scene" data-name="Getting ready" hidden>
-  <p class="kicker">Before comparing write policies</p>
-  <h2>Everything that had to be fixed first</h2>
-  <p class="lede">A fair comparison needs every other part of the system settled and every measurement checked. In order, this is what we did. Click a step, or use the arrow keys.</p>
-  <div class="fctl"><button class="btn" id="prep-prev">← step</button><button class="btn" id="prep-next">step →</button><span class="count" id="prep-count"></span></div>
-  <div class="prep" id="prep"></div>
-</section>
-
-<!-- why Memora (from the paper video) -->
-<section class="scene" id="whymemora" data-name="Why Memora" hidden>
-  <p class="kicker">The data</p>
-  <h2>Memory has to change, not just be stored</h2>
-  <p class="lede">Most memory benchmarks test recall: can the agent find something it was told a session or two ago? Memora (Uddin et al., 2026) builds in updates and deletions before each question, which is what a rewrite can get wrong.</p>
+  <p class="kicker">Prior work</p>
+  <h2>Memory has to change; keeping unchecked rewrites is untested</h2>
+  <p class="lede">Most memory benchmarks test recall; Memora (Uddin et al., 2026) builds in updates and deletions before each question. Memory systems already rewrite at recall, but none we found keeps its rewrite unchecked.</p>
   <div class="card ptl">
     <div class="label">What a question needs from earlier sessions</div>
     <svg viewBox="0 0 900 262" role="img" aria-label="In a recall benchmark the answer needs one fact told one or two sessions earlier. In Memora the answer needs three items: one added, one added then updated, and one added then deleted.">
@@ -438,16 +406,36 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
       </div>
       <p class="note">Average per question. 94% of LoCoMo's and 85% of LongMemEval's questions need at most two.</p>
     </div>
-    <div class="card"><div class="label">Changes the memory goes through</div>
+    <div class="card"><div class="label">Memory systems that rewrite at recall</div>
       <div class="pchg">
-        <div><b>LoCoMo</b><span>no updates or deletions recorded</span></div>
-        <div><b>LongMemEval</b><span>78 of 500 questions are about an update, each spanning 2 sessions</span></div>
-        <div class="pb-m"><b>Memora</b><span>2.7 updates or deletions before the average question, up to 11</span></div>
+        <div><b>Discard it</b><span>JitMem · MemHarness · ReMe</span></div>
+        <div><b>Keep, if checked</b><span>TierMem, against a raw log</span></div>
+        <div class="pb-m"><b>Keep, unchecked</b><span>this project</span></div>
       </div>
-      <p class="note">LoCoMo and LongMemEval counted from their released data; Memora's figure from the paper's Table 1.</p>
+      <p class="note">Repeated LLM rewriting is known to distort text (Mohamed et al., 2025; Zhang et al., 2026).</p>
     </div>
   </div>
-  <p class="srcs"><span class="label">Sources</span>LoCoMo: Maharana et al., ACL 2024 · LongMemEval: Wu et al., ICLR 2025 · Memora: Uddin et al., Findings of ACL 2026</p>
+  <p class="srcs"><span class="label">Sources</span>LoCoMo: Maharana et al., ACL 2024 · LongMemEval: Wu et al., ICLR 2025 · Memora: Uddin et al., Findings of ACL 2026; LoCoMo and LongMemEval counts from their released data</p>
+</section>
+
+<!-- turn -->
+<section class="scene" id="turn" data-name="Anatomy of a turn" hidden>
+  <p class="kicker">Step by step</p>
+  <h2>What happens to one user message</h2>
+  <p class="lede">A real turn from our development data, followed through every step of the system. Use the step buttons or the arrow keys; click any box to jump to it.</p>
+  <div class="flowwrap">
+    <div class="card" style="padding:10px 12px;overflow-x:auto"><svg id="fl-turn" class="flowsvg" style="min-width:640px" role="img" aria-label="Flow of one user turn through recall, ingestion and answering"></svg></div>
+    <div class="card fpanel" id="fp-turn"><div class="fctl"><button class="btn" data-f="prev">← step</button><button class="btn" data-f="next">step →</button><button class="btn" data-f="replay" aria-label="Replay this step">↻ replay</button><span class="count"></span></div><div class="fbody"></div></div>
+  </div>
+</section>
+
+<!-- prep -->
+<section class="scene" id="prep-scene" data-name="Getting ready" hidden>
+  <p class="kicker">Before comparing write policies</p>
+  <h2>Everything that had to be fixed first</h2>
+  <p class="lede">A fair comparison needs every other part of the system settled and every measurement checked. In order, this is what we did. Click a step, or use the arrow keys.</p>
+  <div class="fctl"><button class="btn" id="prep-prev">← step</button><button class="btn" id="prep-next">step →</button><span class="count" id="prep-count"></span></div>
+  <div class="prep" id="prep"></div>
 </section>
 
 <!-- 3 · measurement -->
