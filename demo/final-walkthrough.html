@@ -1649,7 +1649,7 @@ function enter(id){
   if(id==='prompt') enterBars();
   if(id==='retention') setRV('all');
   if(id==='fidelity') drawFid();
-  if(id==='depth') drawDep();
+  if(id==='depth'){ drawDep(); growIn([...document.querySelectorAll('#depth .dd-bar')],500,200); }
   if(id==='answers'){ enterAnswers(); drawCost(); }
   if(id==='persona') enterPersona();
 }
