@@ -527,7 +527,10 @@ body:not(.show-bk) .bk{display:none!important}
 
 body.show-bk .dots{gap:3px} body.show-bk .dots button{width:9px}
 
-#rehearse{font-variant-numeric:tabular-nums;min-width:118px}
+#rehearse{display:inline-flex;align-items:center;gap:8px}
+.rh-bar{display:inline-block;width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rh-bar i{display:block;height:100%;width:0;background:var(--s1)}
+#rehearse.rh-on .rh-bar{background:rgba(255,255,255,.35)} #rehearse.rh-on .rh-bar i{background:#fff}
 #rehearse.rh-on{background:var(--s1);border-color:var(--s1);color:#fff}
 </style></head><body>
 
@@ -535,7 +538,7 @@ body.show-bk .dots{gap:3px} body.show-bk .dots button{width:9px}
 <header>
   <div class="brand">Keep, Discard, or Verify<span>CS329Z midway · Sam Goncalves</span></div>
   <nav class="dots" id="dots" aria-label="Scenes"></nav>
-  <div class="nav"><button class="btn" id="rehearse" aria-label="Play or pause the timed run (P)" title="Play / pause the timed run (P)"><span id="rh-ic">▶</span> <span id="rh-t">0:00</span></button><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
+  <div class="nav"><button class="btn" id="rehearse" aria-label="Play or pause the timed run (P)" title="Play / pause the timed run (P)"><span id="rh-ic">▶</span><span class="rh-bar"><i id="rh-fill"></i></span></button><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
 </header>
 <main>
 
@@ -1038,7 +1041,8 @@ const CUES=[
   [410,()=>{ if(scenes[cur].id==='takeaways') go(cur+1); }] ];
 const RH_END=410;
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-function rhPaint(){ document.getElementById('rh-ic').textContent=RH.on?'⏸':'▶'; const el=document.getElementById('rh-t'); el.textContent=fmt(RH.t)+(RH.t>=RH_END?' · done':' / 6:50'); document.getElementById('rehearse').classList.toggle('rh-on',RH.on); }
+const SEG=[0,45,125,170,230,270,320,370,410];
+function rhPaint(){ document.getElementById('rh-ic').textContent=RH.on?'⏸':'▶'; let k=SEG.length-2; for(let j=0;j<SEG.length-1;j++){ if(RH.t<SEG[j+1]){ k=j; break; } } const fr=Math.max(0,Math.min(1,(RH.t-SEG[k])/(SEG[k+1]-SEG[k]))); document.getElementById('rh-fill').style.width=(RH.t>=RH_END?100:fr*100)+'%'; document.getElementById('rehearse').classList.toggle('rh-on',RH.on); }
 function rhTick(now){ if(!RH.on) return; RH.t+= (now-RH.last)/1000; RH.last=now;
   CUES.forEach((c,k)=>{ if(!RH.done.has(k) && RH.t>=c[0]){ RH.done.add(k); try{ c[1](); }catch(e){} } });
   rhPaint(); if(RH.t>=RH_END+1){ RH.on=false; rhPaint(); return; } RH.raf=requestAnimationFrame(rhTick); }
