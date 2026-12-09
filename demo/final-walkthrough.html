@@ -386,6 +386,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .mflow{grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr) auto minmax(0,1.1fr)}
 .m-out{display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:14px}
 .m-out .wpc{font-size:10.5px;padding:2px 8px;margin-right:4px}
+.m-head{font:600 18px/1.35 var(--f-display);color:var(--ink);margin-top:4px;text-wrap:balance}
 .m-big{display:flex;align-items:baseline;gap:10px;margin-top:4px;font-size:15px;color:var(--ink-2)}
 .m-fair{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .m-fair span{font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
@@ -452,11 +453,11 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
     <div class="wpf-ar">→<span>answer key</span></div>
     <div class="wpf"><small>probe</small><span class="mono"><b>$7.52</b> · number</span><span class="wpf-why" style="color:var(--ink-3)">one detail the user stated</span></div>
     <div class="wpf-ar">→<span>end of the week</span></div>
-    <div class="wpf"><small>held? · does some live memory contain it</small><div class="m-out"><span><i class="wpc wp-d">discard</i> <span class="good">✓ held</span></span><span><i class="wpc wp-r">replace</i> <span class="bad">✗ lost</span></span></div></div>
+    <div class="wpf"><small>this probe at the end · in some live memory?</small><div class="m-out"><span><i class="wpc wp-d">discard</i> <span class="good">✓ held</span></span><span><i class="wpc wp-r">replace</i> <span class="bad">✗ lost</span></span><span><i class="wpc wp-k">keep</i> <span class="good">✓ held</span></span></div></div>
   </div>
   <div class="grid2" style="margin-top:14px">
-    <div class="card"><div class="label">Fidelity</div><div class="m-big"><span class="stat">1,449</span><span>probes on the held-out personas</span></div><div class="note" style="margin-top:6px">Share still held at the end of the week, graded by code.</div></div>
-    <div class="card"><div class="label">Answers</div><div class="m-big"><span class="stat">105</span><span>Memora questions</span></div><div class="note" style="margin-top:6px"><b>FAMA</b>: credit for mentioning what’s current, minus a penalty for bringing up what the user changed or deleted. Judged by a model from a different family.</div></div>
+    <div class="card"><div class="label">Fidelity</div><div class="m-head">Share of probes still held at the end of the week</div><div class="note" style="margin-top:6px">1,449 probes on the held-out personas, graded by code.</div></div>
+    <div class="card"><div class="label">Answers</div><div class="m-head">FAMA: credit for current facts, minus a penalty for outdated ones</div><div class="note" style="margin-top:6px">Memora’s 105 questions on the held-out personas. Outdated means the user changed or deleted it. Judged by a model from a different family.</div></div>
   </div>
   <div class="m-fair"><span>7 held-out personas; every choice tuned on 3 others</span><span>each policy paired with discard, probe by probe</span><span>analysis fixed before the run</span><span>reference: a <b>log arm</b> that stores the user’s own words, never rewritten</span></div>
 </section>
