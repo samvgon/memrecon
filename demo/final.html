@@ -125,110 +125,21 @@ ul.take li{font-size:17px}
 </header>
 <main>
 
-<!-- Opening E (chat + memory panel) -->
-<section class="scene" id="opt-e" data-name="Opening E (chat + memory)">
-  <p class="kicker">Opening E · chat with the agent's memory</p>
+<!-- 1 · the question (midway layout) -->
+<section class="scene" id="question" data-name="The question">
+  <p class="kicker">The question</p>
   <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">Agents rewrite a memory when they recall it. One real memory from our held-out data:</p>
-  <div class="split">
-    <div class="thread" style="margin-top:0">
-      <div class="when reveal off" data-step="0">session 35</div>
-      <div class="bub user reveal off" data-step="0">…I also grabbed a quick breakfast this morning that cost <b>$7.52</b>.</div>
-      <div class="when reveal off" data-step="2">session 73</div>
-      <div class="bub user reveal off" data-step="2">…like the <b>$5.81</b> I spent on breakfast this morning…</div>
-      <div class="when reveal off" data-step="4">session 136</div>
-      <div class="bub user reveal off" data-step="4">…I just spent <b>$15.75</b> on breakfast this morning.</div>
-    </div>
-    <aside class="store" aria-live="polite">
-      <div class="store-h"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><ellipse cx="8" cy="3.5" rx="6" ry="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 3.5v9c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-9M2 8c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Agent's memory</div>
-      <div class="store-empty" id="e-empty">empty</div>
-      <div class="mem-now" id="e-now" hidden><span class="tagm" id="e-tag">depth 1</span><span id="e-text"></span></div>
-      <div class="mem-old" id="e-old"></div>
-    </aside>
+  <p class="lede">When an agent recalls a memory, it rewrites it to fit the conversation. If it stores that rewrite, the memory can drift from what the user actually said. A real case from our held-out data:</p>
+  <div class="grid2">
+    <div class="card"><div class="label">Stored memory · session 35</div><div class="mono">"The user grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div></div>
+    <div class="card"><div class="label">User, session 73</div><div class="mono">"…like the $5.81 I spent on breakfast this morning…"</div></div>
   </div>
-  <p class="note reveal off" data-step="6" style="font-size:16px">Thrown away instead, the memory still says <span class="good">$7.52</span>. Stored, $7.52 is gone.</p>
-</section>
-
-<!-- Opening D (chat) -->
-<section class="scene" id="opt-d" data-name="Opening D (chat)" hidden>
-  <p class="kicker">Opening D · chat</p>
-  <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">Agents rewrite a memory when they recall it. One real memory from our held-out data:</p>
-  <div class="thread">
-    <div class="when reveal off" data-step="0">session 35</div>
-    <div class="bub user reveal off" data-step="0">…I also grabbed a quick breakfast this morning that cost <b>$7.52</b>.</div>
-    <div class="bub mem reveal off" data-step="1"><span class="tagm">memory</span>The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>.</div>
-    <div class="when reveal off" data-step="2">session 73</div>
-    <div class="bub user reveal off" data-step="2">…like the <b>$5.81</b> I spent on breakfast this morning…</div>
-    <div class="bub mem bad-mem reveal off" data-step="3"><span class="tagm">memory, rewritten</span>The user spent <span class="bad">$5.81</span> on breakfast this morning.</div>
-    <div class="when reveal off" data-step="4">session 136</div>
-    <div class="bub user reveal off" data-step="4">…I just spent <b>$15.75</b> on breakfast this morning.</div>
-    <div class="bub mem bad-mem reveal off" data-step="5"><span class="tagm">memory, rewritten again</span>The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025.</div>
+  <div class="arrow">↓ the agent recalls the memory and rewrites it ↓</div>
+  <div class="mem reveal off" data-step="1" style="max-width:640px;margin:0 auto"><small>the rewrite</small>"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card reveal off" data-step="2"><div class="label">Thrown away (discard)</div><div class="mono">"The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>."</div><p class="note" style="margin:8px 0 0"><span class="tag" style="color:var(--good)">✓ kept</span>&nbsp; the memory still says what the user said</p></div>
+    <div class="card reveal off" data-step="3"><div class="label">Stored (replace)</div><div class="mono">"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div><p class="note" style="margin:8px 0 0"><span class="tag" style="color:var(--bad)">✗ drift</span>&nbsp; a different purchase replaced the remembered one</p></div>
   </div>
-  <p class="note reveal off" data-step="6" style="font-size:16px">Thrown away instead, the memory still says <span class="good">$7.52</span>. Stored, $7.52 is gone.</p>
-</section>
-
-<!-- Opening A (overnight) -->
-<section class="scene" id="opt-a" data-name="Opening A (overnight)" hidden>
-  <p class="kicker">Opening A · overnight version</p>
-  <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">Some memory agents rewrite a memory each time they recall it, to fit the conversation. Like a human memory recalled again and again, a stored rewrite can drift from what the user said. One real memory from our held-out data:</p>
-  <div class="timeline">
-    <div class="card reveal off" data-step="0" style="border-top-color:var(--s1)"><div class="label">Session 35 · the user says</div>
-      <div class="mono">"…I also grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div>
-      <div class="mem"><small>stored memory · depth 1</small>"The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>."</div></div>
-    <div class="card reveal off" data-step="1" style="border-top-color:var(--s2)"><div class="label">Session 73 · recalled and rewritten</div>
-      <div class="mono" id="q-turn73" style="color:var(--ink-2)">User: "…like the $5.81 I spent on breakfast this morning…"</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 2</small>"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div></div>
-    <div class="card reveal off" data-step="2" style="border-top-color:var(--s2)"><div class="label">Session 136 · recalled again</div>
-      <div class="mono" id="q-turn136" style="color:var(--ink-2)">User: "…I just spent $15.75 on breakfast this morning."</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 3</small>"The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025."</div></div>
-  </div>
-  <div class="grid3 reveal off" data-step="3" style="margin-top:14px">
-    <div class="card"><div class="label">Rewrite at recall, don't keep it</div><div style="font-size:15px">JitMem, MemHarness, ReMe</div></div>
-    <div class="card"><div class="label">Keep it only after a check</div><div style="font-size:15px">TierMem verifies against a raw log first</div></div>
-    <div class="card"><div class="label">Repeated LLM rewriting distorts</div><div style="font-size:15px">Mohamed et al. 2025; Zhang et al. 2026</div></div>
-  </div>
-  <p class="note reveal off" data-step="4">A newer breakfast came up and the rewrite took its price; thrown away instead, the memory still says $7.52 at the end of the week. <b>Open question:</b> does keeping the agent's own unchecked rewrite lose what the user said, compared with throwing it away?</p>
-</section>
-
-<!-- Opening B (tension lede) -->
-<section class="scene" id="opt-b" data-name="Opening B (tension lede)">
-  <p class="kicker">Opening B · tension lede</p>
-  <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">When something is said, you can't know which details will matter later, or which will change. So some memory agents wait: they rewrite a memory when they recall it, to fit what it's needed for. That's the appeal; as with human memory, it's also the risk. One real memory from our held-out data:</p>
-  <div class="timeline">
-    <div class="card reveal off" data-step="0" style="border-top-color:var(--s1)"><div class="label">Session 35 · the user says</div>
-      <div class="mono">"…I also grabbed a quick breakfast this morning that cost <span class="hl">$7.52</span>."</div>
-      <div class="mem"><small>stored memory · depth 1</small>"The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>."</div></div>
-    <div class="card reveal off" data-step="1" style="border-top-color:var(--s2)"><div class="label">Session 73 · recalled and rewritten</div>
-      <div class="mono" id="q-turn73" style="color:var(--ink-2)">User: "…like the $5.81 I spent on breakfast this morning…"</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 2</small>"The user spent <span class="bad">$5.81</span> on breakfast this morning."</div></div>
-    <div class="card reveal off" data-step="2" style="border-top-color:var(--s2)"><div class="label">Session 136 · recalled again</div>
-      <div class="mono" id="q-turn136" style="color:var(--ink-2)">User: "…I just spent $15.75 on breakfast this morning."</div>
-      <div class="mem"><small>rewrite, written over the memory · depth 3</small>"The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025."</div></div>
-  </div>
-  <div class="grid3 reveal off" data-step="3" style="margin-top:14px">
-    <div class="card"><div class="label">Rewrite at recall, don't keep it</div><div style="font-size:15px">JitMem, MemHarness, ReMe</div></div>
-    <div class="card"><div class="label">Keep it only after a check</div><div style="font-size:15px">TierMem verifies against a raw log first</div></div>
-    <div class="card"><div class="label">Repeated LLM rewriting distorts</div><div style="font-size:15px">Mohamed et al. 2025; Zhang et al. 2026</div></div>
-  </div>
-  <p class="note reveal off" data-step="4">A newer breakfast came up and the rewrite took its price; thrown away instead, the memory still says $7.52 at the end of the week. <b>Open question:</b> does keeping the agent's own unchecked rewrite lose what the user said, compared with throwing it away?</p>
-</section>
-
-<!-- 1 · the question -->
-<section class="scene" id="question" data-name="Opening C (minimal)" hidden>
-  <p class="kicker">Opening C · minimal</p>
-  <h1>Should an agent keep the memories it rewrites?</h1>
-  <p class="lede">Agents rewrite a memory when they recall it. If they store the rewrite, does the memory drift?</p>
-  <div class="flow">
-    <div class="card big reveal off" data-step="0"><div class="label">Session 35 · user</div><div class="say">"…breakfast cost <span class="good">$7.52</span>"</div></div>
-    <div class="arr reveal off" data-step="1">→</div>
-    <div class="card big reveal off" data-step="1"><div class="label">Session 73 · user</div><div class="say">"…the <span class="hl">$5.81</span> I spent on breakfast…"</div></div>
-    <div class="arr reveal off" data-step="2">→</div>
-    <div class="card big reveal off" data-step="2" style="border-color:var(--bad)"><div class="label">Stored rewrite</div><div class="say">"spent <span class="bad">$5.81</span> on breakfast"</div></div>
-  </div>
-  <p class="note reveal off" data-step="3" style="font-size:16px">Thrown away instead, the memory still says <span class="good">$7.52</span>.</p>
 </section>
 
 <!-- 1b · prior work -->
