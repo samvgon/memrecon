@@ -526,13 +526,16 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 body:not(.show-bk) .bk{display:none!important}
 
 body.show-bk .dots{gap:3px} body.show-bk .dots button{width:9px}
+
+#rehearse{font-variant-numeric:tabular-nums;min-width:118px}
+#rehearse.rh-on{background:var(--s1);border-color:var(--s1);color:#fff}
 </style></head><body>
 
 <div class="wrap">
 <header>
   <div class="brand">Keep, Discard, or Verify<span>CS329Z midway · Sam Goncalves</span></div>
   <nav class="dots" id="dots" aria-label="Scenes"></nav>
-  <div class="nav"><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
+  <div class="nav"><button class="btn" id="rehearse" aria-label="Play or pause the timed run (P)" title="Play / pause the timed run (P)"><span id="rh-ic">▶</span> <span id="rh-t">0:00</span></button><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
 </header>
 <main>
 
@@ -1019,7 +1022,31 @@ function go(i){
 document.getElementById('prev').onclick=()=>go(cur-1);
 document.getElementById('replay').onclick=()=>go(cur);
 document.getElementById('tocbtn').onclick=()=>go(0);
-document.getElementById('restart').onclick=()=>{ document.body.classList.remove('show-bk'); go(0); };
+document.getElementById('restart').onclick=()=>{ document.body.classList.remove('show-bk'); rhReset(); go(0); };
+/* timed run: forward-only cues on the script's timeline */
+const RH={on:false,t:0,last:0,raf:0,done:new Set()};
+const sceneIdx=id=>scenes.findIndex(s=>s.id===id);
+const toScene=id=>{ const i=sceneIdx(id); if(cur<i) go(i); };
+const toStep=n=>{ if(scenes[cur].id!=='turn'){ if(cur<sceneIdx('turn')) go(sceneIdx('turn')); else return; } const f=FLOWCTL.turn; if(!f) return; while(f.step()<n && f.next()){} };
+const clickIf=(id,sel)=>{ if(scenes[cur].id!==id) return; const b=document.querySelector(sel); if(b && b.getAttribute('aria-pressed')!=='true') b.click(); };
+const CUES=[
+  [0,()=>toScene('question')],
+  [45,()=>toScene('turn')],[58,()=>toStep(1)],[68,()=>toStep(2)],[73,()=>toStep(3)],[82,()=>toStep(4)],[97,()=>toStep(5)],
+  [104,()=>clickIf('turn','#turn button[data-pol="discard"]')],[110,()=>clickIf('turn','#turn button[data-pol="replace"]')],[115,()=>clickIf('turn','#turn button[data-pol="keep"]')],
+  [125,()=>toScene('measure')],[170,()=>toScene('fidelity')],[200,()=>clickIf('fidelity','button[data-fid="rw"]')],
+  [230,()=>toScene('depth')],[270,()=>toScene('answers')],[320,()=>toScene('errors')],[370,()=>toScene('takeaways')],
+  [410,()=>{ if(scenes[cur].id==='takeaways') go(cur+1); }] ];
+const RH_END=410;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+function rhPaint(){ document.getElementById('rh-ic').textContent=RH.on?'⏸':'▶'; const el=document.getElementById('rh-t'); el.textContent=fmt(RH.t)+(RH.t>=RH_END?' · done':' / 6:50'); document.getElementById('rehearse').classList.toggle('rh-on',RH.on); }
+function rhTick(now){ if(!RH.on) return; RH.t+= (now-RH.last)/1000; RH.last=now;
+  CUES.forEach((c,k)=>{ if(!RH.done.has(k) && RH.t>=c[0]){ RH.done.add(k); try{ c[1](); }catch(e){} } });
+  rhPaint(); if(RH.t>=RH_END+1){ RH.on=false; rhPaint(); return; } RH.raf=requestAnimationFrame(rhTick); }
+function rhToggle(){ RH.on=!RH.on; if(RH.on){ RH.last=performance.now(); RH.raf=requestAnimationFrame(rhTick); } else cancelAnimationFrame(RH.raf); rhPaint(); }
+function rhReset(){ RH.on=false; cancelAnimationFrame(RH.raf); RH.t=0; RH.done=new Set(); rhPaint(); }
+document.getElementById('rehearse').onclick=rhToggle;
+addEventListener('keydown',e=>{ if((e.key==='p'||e.key==='P') && !e.target.closest('input,textarea')){ e.preventDefault(); rhToggle(); } });
+
 (function buildToc(){ const grid=document.getElementById('toc-grid');
   scenes.forEach((sc,i)=>{ if(i===0) return; const k=sc.querySelector('.kicker'), h=sc.querySelector('h1,h2');
     const b=document.createElement('button'); b.type='button';
@@ -1730,7 +1757,7 @@ function makeFlow(cfg){
   panel.querySelector('[data-f="prev"]').onclick=()=>show(idx-1);
   panel.querySelector('[data-f="next"]').onclick=()=>show(idx+1);
   panel.querySelector('[data-f="replay"]').onclick=()=>show(idx);
-  return { reset(){ draw(); show(0); }, next(){ if(idx<cfg.steps.length-1){ show(idx+1); return true; } return false; }, prev(){ if(idx>0){ show(idx-1); return true; } return false; } };
+  return { step(){ return idx; }, reset(){ draw(); show(0); }, next(){ if(idx<cfg.steps.length-1){ show(idx+1); return true; } return false; }, prev(){ if(idx>0){ show(idx-1); return true; } return false; } };
 }
 const q=(who,t)=>`<div class="qt"><span class="who">${who}</span>${t}</div>`;
 
