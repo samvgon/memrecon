@@ -382,6 +382,14 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .wpf-db{display:inline-block;width:9px;height:11px;border:1.5px solid var(--ink-3);border-radius:50%/3px;margin-right:5px;vertical-align:-1px}
 .pol-prior{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:12.5px;color:var(--ink-2);margin:0 0 8px;padding:6px 8px;border-radius:8px;background:var(--chip)}
 .pol-prior .wpc{font-size:10.5px;padding:2px 8px;margin-right:4px}
+
+.mflow{grid-template-columns:minmax(0,1fr) auto minmax(0,.8fr) auto minmax(0,1.1fr)}
+.m-out{display:flex;flex-direction:column;gap:6px;margin-top:4px;font-size:14px}
+.m-out .wpc{font-size:10.5px;padding:2px 8px;margin-right:4px}
+.m-big{display:flex;align-items:baseline;gap:10px;margin-top:4px;font-size:15px;color:var(--ink-2)}
+.m-fair{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.m-fair span{font-size:13px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+@media (max-width:760px){.mflow{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 
 <div class="wrap">
@@ -432,32 +440,25 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   </div>
 </section>
 
-<!-- prep -->
-<section class="scene" id="prep-scene" data-name="Getting ready" hidden>
-  <p class="kicker">Before comparing write policies</p>
-  <h2>Everything that had to be fixed first</h2>
-  <p class="lede">A fair comparison needs every other part of the system settled and every measurement checked. In order, this is what we did. Click a step, or use the arrow keys.</p>
-  <div class="fctl"><button class="btn" id="prep-prev">← step</button><button class="btn" id="prep-next">step →</button><span class="count" id="prep-count"></span></div>
-  <div class="prep" id="prep"></div>
-</section>
+
 
 <!-- 3 · measurement -->
 <section class="scene" id="measure" data-name="How we measure" hidden>
   <p class="kicker">How we measure</p>
-  <h2>A per-fact answer key, a pre-registered test, held-out personas</h2>
-  <p class="lede">Memora (Uddin et al., 2026): simulated users who add, update and delete facts over about 155 sessions. Its questions only check the end, so we built an answer key. A <b>probe</b> is one detail the user stated; it is <b>held</b> if some memory still contains it.</p>
-  <div class="grid4">
-    <div class="card"><div class="stat">7</div><div class="note" style="margin-top:6px">held-out test personas, split by a fixed seed before any result; every choice was tuned on 3 others</div></div>
-    <div class="card"><div class="stat">1,449</div><div class="note" style="margin-top:6px">probes: numbers, dates, names, titles and items still true at the end of the week, graded by code</div></div>
-    <div class="card"><div class="stat">179<small>/ 183</small></div><div class="note" style="margin-top:6px">answer-key rows correct in the hand check; the extractor was then frozen</div></div>
-    <div class="card"><div class="stat">105</div><div class="note" style="margin-top:6px">Memora questions (15 per persona), scored with its forgetting-aware FAMA</div></div>
+  <h2>Check every detail the user said, at the end of the week</h2>
+  <p class="lede">Memora’s questions only check the end, so we also built an answer key: every detail each user stated.</p>
+  <div class="wpflow mflow">
+    <div class="wpf wpf-user"><small>user · session 35</small><span>tells the agent about a breakfast that cost <b>$7.52</b></span></div>
+    <div class="wpf-ar">→<span>answer key</span></div>
+    <div class="wpf"><small>probe</small><span class="mono"><b>$7.52</b> · number</span><span class="wpf-why" style="color:var(--ink-3)">one detail the user stated</span></div>
+    <div class="wpf-ar">→<span>end of the week</span></div>
+    <div class="wpf"><small>held? · does some live memory contain it</small><div class="m-out"><span><i class="wpc wp-d">discard</i> <span class="good">✓ held</span></span><span><i class="wpc wp-r">replace</i> <span class="bad">✗ lost</span></span></div></div>
   </div>
-  <div class="grid2" style="margin-top:16px">
-    <div class="card"><div class="label">Pre-registered before the run</div>
-      <div style="font-size:15px">Each policy against discard, <b>paired per probe</b>: held at the end or not. Sign test on the probes that differ, 95% interval from a bootstrap over personas. Fixed in the decision log before any test result existed.</div></div>
-    <div class="card"><div class="label">Checks that passed first (development personas)</div>
-      <div style="font-size:15px">Discard leaves memory byte-identical to no recall (952 of 952 sessions). Judge vs. hand labels 96%, κ 0.92. Code grader vs. hand labels 97%, κ 0.95.</div></div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card"><div class="label">Fidelity</div><div class="m-big"><span class="stat">1,449</span><span>probes on the held-out personas</span></div><div class="note" style="margin-top:6px">Share still held at the end of the week, graded by code.</div></div>
+    <div class="card"><div class="label">Answers</div><div class="m-big"><span class="stat">105</span><span>Memora questions</span></div><div class="note" style="margin-top:6px"><b>FAMA</b>: credit for mentioning what’s current, minus a penalty for bringing up what the user changed or deleted. Judged by a model from a different family.</div></div>
   </div>
+  <div class="m-fair"><span>7 held-out personas; every choice tuned on 3 others</span><span>each policy paired with discard, probe by probe</span><span>analysis fixed before the run</span><span>reference: a <b>log arm</b> that stores the user’s own words, never rewritten</span></div>
 </section>
 
 <!-- 4 · fidelity -->
@@ -666,6 +667,15 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
     </div>
   </div>
   <p class="srcs"><span class="label">Sources</span>LoCoMo: Maharana et al., "Evaluating Very Long-Term Conversational Memory of LLM Agents," ACL 2024 · LongMemEval: Wu et al., "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory," ICLR 2025</p>
+</section>
+
+<!-- prep -->
+<section class="scene" id="prep-scene" data-name="Backup: getting ready" data-backup hidden>
+  <p class="kicker">Backup · before comparing write policies</p>
+  <h2>Everything that had to be fixed first</h2>
+  <p class="lede">A fair comparison needs every other part of the system settled and every measurement checked. In order, this is what we did. Click a step, or use the arrow keys.</p>
+  <div class="fctl"><button class="btn" id="prep-prev">← step</button><button class="btn" id="prep-next">step →</button><span class="count" id="prep-count"></span></div>
+  <div class="prep" id="prep"></div>
 </section>
 
 <!-- evals -->
