@@ -501,6 +501,14 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .ew-key{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:12px;color:var(--ink-2)}
 .ew-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink-3);margin-right:6px;vertical-align:-1px}
 .ew-sw.ew-hatch{background:var(--ink-3) repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 2px,transparent 2px 4px)}
+
+.tk{margin-top:4px}
+.tk-c{display:flex;flex-direction:column;gap:6px}
+.tk-c .wpc{font-size:10.5px;padding:2px 8px;margin-right:4px}
+.tk-n{font:700 44px/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tk-n small{font-size:16px;font-weight:500;color:var(--ink-3)}
+.tk-r .tk-n{color:var(--s2)} .tk-k .tk-n{color:var(--s3)}
+.tk-c p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.45}
 </style></head><body>
 
 <div class="wrap">
@@ -650,11 +658,12 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 <section class="scene" id="takeaways" data-name="Takeaways" hidden>
   <p class="kicker">Takeaways</p>
   <h2>Keep the benefits of rewriting; check before storing</h2>
-  <ul class="take">
-    <li><b>Replacing</b> a memory with the agent's own rewrite loses user-stated details: −11 points on all probes, −29 on rewritten ones, −9 FAMA. Every held-out persona loses details under replace.</li>
-    <li><b>Keeping</b> the rewrite beside the original loses nothing measurable and forgets outdated facts better, but stores 43% more, mostly extra copies of the same facts.</li>
-    <li>The damage comes with the <b>first</b> rewrite, which suggests a check has to run on every write-back, not only on deep memories.</li>
-  </ul>
+  <p class="lede">Storing the agent’s rewrite unchecked is not safe; keeping it beside the original is, at a storage cost.</p>
+  <div class="grid3 tk">
+    <div class="card tk-c tk-r"><div class="label"><i class="wpc wp-r">replace</i> loses details</div><div class="tk-n">−11 <small>pts</small></div><p>of probes held at the end vs discard (−29 on the probes it rewrote). Every held-out persona loses. Answers: −9 FAMA, interval excludes zero.</p></div>
+    <div class="card tk-c tk-k"><div class="label"><i class="wpc wp-k">keep</i> holds them</div><div class="tk-n">≈0 <small>pts</small></div><p>no measurable loss overall, and outdated facts came up less often (98 vs 92). The cost: 43% more memory stored, mostly copies of real facts.</p></div>
+    <div class="card tk-c"><div class="label">when the damage happens</div><div class="tk-n">1st <small>rewrite</small></div><p>Loss appears at the first rewrite and doesn’t grow after, so a check has to run on every write-back, not only on deep memories.</p></div>
+  </div>
   <div class="road" style="margin-top:24px">
     <div class="card done"><div class="label">Stage 0 · done</div><b>Build and validate</b><p class="note" style="margin:6px 0 0">Agent, harness, answer key, graders; every check passed.</p></div>
     <div class="card done"><div class="label">Stage 1 · done</div><b>Discard vs. replace vs. keep</b><p class="note" style="margin:6px 0 0">7 held-out personas, pre-registered, paired.</p></div>
