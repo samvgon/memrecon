@@ -668,6 +668,17 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <p class="srcs"><span class="label">Sources</span>LoCoMo: Maharana et al., "Evaluating Very Long-Term Conversational Memory of LLM Agents," ACL 2024 · LongMemEval: Wu et al., "LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory," ICLR 2025</p>
 </section>
 
+<!-- evals -->
+<section class="scene" id="evals" data-name="Backup: how we evaluate" data-backup hidden>
+  <p class="kicker">Backup · after the run</p>
+  <h2>How a run becomes results</h2>
+  <p class="lede">Three measurements come out of every run: how faithfully memory keeps what the user said, how well the agent answers, and what it cost. Step through each.</p>
+  <div class="flowwrap">
+    <div class="card" style="padding:10px 12px;overflow-x:auto"><svg id="fl-eval" class="flowsvg" style="min-width:640px" role="img" aria-label="Evaluation flow: memory fidelity, answer accuracy and cost"></svg></div>
+    <div class="card fpanel" id="fp-eval"><div class="fctl"><button class="btn" data-f="prev">← step</button><button class="btn" data-f="next">step →</button><button class="btn" data-f="replay" aria-label="Replay this step">↻ replay</button><span class="count"></span></div><div class="fbody"></div></div>
+  </div>
+</section>
+
 <!-- backup B · limits -->
 <section class="scene" id="limits" data-name="Backup: limits" data-backup hidden>
   <p class="kicker">Backup · limits and checks</p>
@@ -790,16 +801,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   </div>
 </section>
 
-<!-- evals -->
-<section class="scene" id="evals" data-name="Midway · How we evaluate" hidden>
-  <p class="kicker">After the run</p>
-  <h2>How a run becomes results</h2>
-  <p class="lede">Three measurements come out of every run: how faithfully memory keeps what the user said, how well the agent answers, and what it cost. Step through each.</p>
-  <div class="flowwrap">
-    <div class="card" style="padding:10px 12px;overflow-x:auto"><svg id="fl-eval" class="flowsvg" style="min-width:640px" role="img" aria-label="Evaluation flow: memory fidelity, answer accuracy and cost"></svg></div>
-    <div class="card fpanel" id="fp-eval"><div class="fctl"><button class="btn" data-f="prev">← step</button><button class="btn" data-f="next">step →</button><button class="btn" data-f="replay" aria-label="Replay this step">↻ replay</button><span class="count"></span></div><div class="fbody"></div></div>
-  </div>
-</section>
+
 
 <section class="scene" id="retention" data-name="Midway · Retention" hidden>
   <p class="kicker">What we found · ingestion</p>
