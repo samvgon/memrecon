@@ -524,6 +524,8 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 @media (prefers-reduced-motion: reduce){.rv,.gr{transition:none}}
 
 body:not(.show-bk) .bk{display:none!important}
+
+body.show-bk .dots{gap:3px} body.show-bk .dots button{width:9px}
 </style></head><body>
 
 <div class="wrap">
@@ -1003,8 +1005,11 @@ scenes.forEach((s,i)=>{ const b=document.createElement('button'); b.setAttribute
 function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
 function go(i){
   i = Math.max(0, Math.min(scenes.length-1, i));
+  let reveal=false;
+  if(cur===TAKE_I && i===TAKE_I+1 && !document.body.classList.contains('show-bk')){ i=0; reveal=true; }
+  else if(i>TAKE_I && scenes[i].id!=='glossary') document.body.classList.add('show-bk');
   clearTimers(); cur = i;
-  if(i===TAKE_I || (i>TAKE_I && scenes[i].id!=='glossary')) document.body.classList.add('show-bk');
+  if(reveal){ document.body.classList.add('show-bk'); const nb=[...document.querySelectorAll('#toc-grid .bk')]; nb.forEach(b=>b.classList.add('rv','off')); nb.forEach((b,k)=>timers.push(setTimeout(()=>b.classList.remove('off'), T(250+k*45)))); }
   scenes.forEach((s,j)=> s.hidden = j!==i);
   [...dots.children].forEach((b,j)=> b.setAttribute('aria-current', j===i ? 'true':'false'));
   try{ history.replaceState(null,'','#'+scenes[i].id); }catch(e){}
