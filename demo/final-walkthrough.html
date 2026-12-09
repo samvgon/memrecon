@@ -572,12 +572,12 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <p class="lede">The agent answers Memora's 105 questions from each condition's final memory (top 50 memories), judged per sub-question by a different model family (Gemma 4).</p>
   <div class="ans-col">
     <div class="grid2">
-    <div class="card"><div class="label">FAMA (score) · difference from discard (65.0), 95% interval</div><svg id="fama-diff" viewBox="0 0 500 200" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg><p class="note" style="margin:2px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
-    <div class="card"><div class="label">FAMA’s two parts · by condition</div><svg id="fama" viewBox="0 0 500 230" width="100%" role="img" aria-label="FAMA parts by condition"></svg></div>
+    <div class="card"><div class="label">FAMA (score) · difference from discard (65.0), 95% interval</div><svg id="fama-diff" viewBox="0 0 500 175" width="100%" role="img" aria-label="FAMA difference from discard with intervals"></svg><p class="note" style="margin:2px 0 0">*** p &lt; 0.001, sign test per question. Replace’s interval excludes zero, but question by question it is 28 worse vs 21 better (p = 0.39): fewer questions, falling further.</p></div>
+    <div class="card"><div class="label">FAMA’s two parts · by condition</div><svg id="fama" viewBox="0 0 500 205" width="100%" role="img" aria-label="FAMA parts by condition"></svg></div>
     </div>
     <div class="card cost-card">
       <div class="label">Cost compared with discard</div>
-      <svg id="cost-svg" viewBox="0 0 1000 170" width="100%" role="img" aria-label="Answer tokens and stored memory, percent difference from discard"></svg>
+      <svg id="cost-svg" viewBox="0 0 1000 200" width="100%" role="img" aria-label="Answer tokens and stored memory, percent difference from discard"></svg>
       <div class="cost-foot"><div class="cd-full"><b>Full history</b> (the whole week in context): <b>38,523 tokens</b> per question, about <b>20×</b> discard, for a FAMA of 28.4.</div>
       <p class="note" style="margin:0">Keep’s extra memory is mostly copies of real facts: 85% of kept copies still hold a current user detail.</p></div>
     </div>
@@ -1085,7 +1085,7 @@ document.querySelectorAll('[data-dep]').forEach(b=> b.onclick=()=>{ depMode=b.da
 function enterAnswers(){
   const data=[{k:'discard',mpa:67.5,faa:92.2,f:65.0},{k:'replace',mpa:56.5,faa:96.2,f:55.7},{k:'keep',mpa:67.2,faa:98.0,f:65.8},{k:'log',mpa:71.1,faa:74.7,f:64.5},{k:'full',mpa:34.8,faa:75.8,f:28.4}];
   const svg=d3.select('#fama'); svg.selectAll('*').remove();
-  const m={t:30,r:10,b:30,l:36}, W=500-m.l-m.r, H=230-m.t-m.b;
+  const m={t:30,r:10,b:30,l:36}, W=500-m.l-m.r, H=205-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const x=d3.scaleBand().domain(data.map(d=>d.k)).range([0,W]).padding(0.25);
   const x1=d3.scaleBand().domain(['mpa','faa']).range([0,x.bandwidth()]).padding(0.1);
@@ -1108,7 +1108,7 @@ function enterAnswers(){
   const DD=[{k:'replace',f:55.7,d:-9.3,lo:-14.4,hi:-4.2,ud:'21 up, 28 down',p:'0.39'},{k:'keep',f:65.8,d:0.8,lo:-2.6,hi:4.3,ud:'25 up, 19 down',p:'0.45'},
             {k:'log',f:64.5,d:-0.6,lo:-5.1,hi:3.4,ud:'22 up, 29 down',p:'0.40'},{k:'full',f:28.4,d:-36.6,lo:-41.6,hi:-31.2,ud:'8 up, 71 down',p:'1e−13',s:'***'}];
   const s2=d3.select('#fama-diff'); s2.selectAll('*').remove();
-  const m2={t:6,r:56,b:22,l:120}, W2=500-m2.l-m2.r, H2=200-m2.t-m2.b;
+  const m2={t:6,r:56,b:22,l:120}, W2=500-m2.l-m2.r, H2=175-m2.t-m2.b;
   const g2=s2.append('g').attr('transform',`translate(${m2.l},${m2.t})`);
   const y2=d3.scaleBand().domain(DD.map(r=>r.k)).range([0,H2]).padding(0.3);
   const x2=d3.scaleLinear().domain([-45,10]).range([0,W2]);
@@ -1126,27 +1126,30 @@ function enterAnswers(){
 
 /* answers: cost compared with discard (E54 section 3) */
 function drawCost(){
-  const P=[{t:'Text shown when answering, per question',base:1884,fmt:v=>v.toLocaleString('en-US')+' tokens',rows:[['replace',1887],['keep',2147],['log',1531]]},
-           {t:'Memory stored at the end, per persona',base:12646,fmt:v=>(v/1000).toFixed(1)+'k chars',rows:[['replace',12073],['keep',18120],['log',17609]]}];
-  const nm=k=>k==='log'?'Log':COND[k].name;
+  const BT=1884, BM=12646;
+  const R=[['replace',1887,12073],['keep',2147,18120],['log',1531,17609]];
+  const nm=k=>k==='log'?'Log':COND[k].name, sg=v=>(v>=0?'+':'−')+Math.abs(v).toLocaleString('en-US');
   const svg=d3.select('#cost-svg'); svg.selectAll('*').remove();
-  const PW=500, m={t:26,r:96,b:24,l:70}, W=PW-m.l-m.r, H=170-m.t-m.b;
-  P.forEach((pn,pi)=>{
-    const g=svg.append('g').attr('transform',`translate(${pi*PW+m.l},${m.t})`);
-    g.append('text').attr('x',-m.l+4).attr('y',-12).style('font','12px var(--f-body)').style('fill','var(--ink-2)').text(`${pn.t} · discard ${pn.fmt(pn.base)}`);
-    const x=d3.scaleLinear().domain([-25,50]).range([0,W]);
-    const y=d3.scaleBand().domain(pn.rows.map(r=>r[0])).range([0,H]).padding(0.3);
-    g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).tickValues([-25,0,25,50]).tickFormat(d=>(d>0?'+':'')+d+'%').tickSize(-H)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
-    g.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',-4).attr('y2',H).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
-    pn.rows.forEach(([k,v])=>{ const d=100*(v-pn.base)/pn.base, yy=y(k);
-      g.append('text').attr('x',-8).attr('y',yy+y.bandwidth()/2+4).attr('text-anchor','end').style('font','12.5px var(--f-body)').style('fill','var(--ink-2)').text(nm(k));
-      g.append('rect').attr('y',yy).attr('height',y.bandwidth()).attr('rx',2).attr('fill',COND[k].c).attr('x',x(0)).attr('width',0)
+  const m={t:28,r:220,b:24,l:80}, W=1000-m.l-m.r, H=200-m.t-m.b;
+  const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
+  const x=d3.scaleLinear().domain([-25,50]).range([0,W]);
+  const y=d3.scaleBand().domain(R.map(r=>r[0])).range([0,H]).padding(0.22);
+  const y1=d3.scaleBand().domain(['tok','mem']).range([0,y.bandwidth()]).padding(0.08);
+  g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).tickValues([-25,0,25,50]).tickFormat(d=>(d>0?'+':'')+d+'%').tickSize(-H)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',-4).attr('y2',H).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
+  [['text shown when answering, per question (discard 1,884 tokens)',1],['memory stored at the end, per persona (discard 12,646 characters)',0.45]].forEach(([lab,o],i)=>{ const gx=i*400;
+    g.append('rect').attr('x',gx).attr('y',-22).attr('width',10).attr('height',10).attr('rx',2).attr('fill','var(--ink-3)').style('opacity',o);
+    g.append('text').attr('x',gx+15).attr('y',-13).style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text(lab); });
+  R.forEach(([k,tok,mem])=>{
+    g.append('text').attr('x',-10).attr('y',y(k)+y.bandwidth()/2+4).attr('text-anchor','end').style('font','12.5px var(--f-body)').style('fill','var(--ink-2)').text(nm(k));
+    [['tok',tok,BT,'tokens',1],['mem',mem,BM,'characters',0.45]].forEach(([s,v,b,unit,o])=>{
+      const d=100*(v-b)/b, yy=y(k)+y1(s), bh=y1.bandwidth();
+      g.append('rect').attr('y',yy).attr('height',bh).attr('rx',2).attr('fill',COND[k].c).style('opacity',o).attr('x',x(0)).attr('width',0)
         .transition().duration(T(600)).attr('x',x(Math.min(0,d))).attr('width',Math.max(2,Math.abs(x(d)-x(0))));
-      const lx=d>=0?x(d)+6:x(0)+6;
-      const tx=g.append('text').attr('x',lx).attr('y',yy+y.bandwidth()/2+4).style('font','600 12.5px var(--f-body)').style('font-variant-numeric','tabular-nums').text(`${d>=0?'+':'−'}${Math.abs(Math.round(d))}%`);
-      tx.append('tspan').style('font-weight','400').style('fill','var(--ink-3)').style('font-size','11px').text(`  ${pn.fmt(v)}`);
-      g.append('rect').attr('x',-m.l).attr('width',PW).attr('y',yy).attr('height',y.bandwidth()).attr('fill','transparent')
-        .on('mousemove',e=>showTip(e,`<b>${nm(k)}</b><br>${pn.fmt(v)} vs ${pn.fmt(pn.base)} under discard`)).on('mouseleave',hideTip); });
+      const tx=g.append('text').attr('x',(d>=0?x(d):x(0))+6).attr('y',yy+bh/2+4).style('font','600 12px var(--f-body)').style('font-variant-numeric','tabular-nums').text(`${d>=0?'+':'−'}${Math.abs(Math.round(d))}%`);
+      tx.append('tspan').style('font-weight','400').style('fill','var(--ink-3)').text(`  ${sg(v-b)} ${unit}`);
+      g.append('rect').attr('x',-m.l).attr('width',1000).attr('y',yy).attr('height',bh).attr('fill','transparent')
+        .on('mousemove',e=>showTip(e,`<b>${nm(k)}</b> · ${s==='tok'?'text shown when answering':'memory stored'}<br>${v.toLocaleString('en-US')} vs ${b.toLocaleString('en-US')} ${unit} under discard`)).on('mouseleave',hideTip); });
   });
 }
 /* backup · per persona */
