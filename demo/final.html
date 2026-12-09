@@ -94,6 +94,14 @@ ul.take li{font-size:17px}
 @media (max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.flow .arr{transform:rotate(90deg);justify-self:center}}
 .card.big{padding:20px 22px}
 .say{font-family:var(--f-display);font-size:clamp(20px,2.3vw,26px);line-height:1.25;font-weight:500}
+.thread{display:flex;flex-direction:column;gap:8px;max-width:760px;margin-top:8px}
+.when{align-self:center;font:500 12px var(--f-body);color:var(--ink-3);letter-spacing:.04em;margin-top:6px}
+.bub{max-width:min(78%,560px);padding:10px 14px;border-radius:16px;font-size:16px;line-height:1.4}
+.bub.user{align-self:flex-end;background:var(--s1);color:#fff;border-bottom-right-radius:4px}
+.bub.user b{font-weight:700}
+.bub.mem{align-self:flex-start;background:var(--panel);border:1px dashed var(--line);font-family:var(--f-mono);font-size:14.5px;border-bottom-left-radius:4px}
+.bub.mem.bad-mem{border:1.5px solid var(--bad)}
+.tagm{display:block;font:500 11px var(--f-body);color:var(--ink-3);letter-spacing:.04em;margin-bottom:2px}
 @media (prefers-reduced-motion: reduce){.reveal{transition:none}}
 </style>
 
@@ -105,8 +113,27 @@ ul.take li{font-size:17px}
 </header>
 <main>
 
+<!-- Opening D (chat) -->
+<section class="scene" id="opt-d" data-name="Opening D (chat)">
+  <p class="kicker">Opening D · chat</p>
+  <h1>Should an agent keep the memories it rewrites?</h1>
+  <p class="lede">Agents rewrite a memory when they recall it. One real memory from our held-out data:</p>
+  <div class="thread">
+    <div class="when reveal off" data-step="0">session 35</div>
+    <div class="bub user reveal off" data-step="0">…I also grabbed a quick breakfast this morning that cost <b>$7.52</b>.</div>
+    <div class="bub mem reveal off" data-step="1"><span class="tagm">memory</span>The user grabbed a quick breakfast this morning that cost <span class="good">$7.52</span>.</div>
+    <div class="when reveal off" data-step="2">session 73</div>
+    <div class="bub user reveal off" data-step="2">…like the <b>$5.81</b> I spent on breakfast this morning…</div>
+    <div class="bub mem bad-mem reveal off" data-step="3"><span class="tagm">memory, rewritten</span>The user spent <span class="bad">$5.81</span> on breakfast this morning.</div>
+    <div class="when reveal off" data-step="4">session 136</div>
+    <div class="bub user reveal off" data-step="4">…I just spent <b>$15.75</b> on breakfast this morning.</div>
+    <div class="bub mem bad-mem reveal off" data-step="5"><span class="tagm">memory, rewritten again</span>The user spent <span class="bad">$5.81</span> on breakfast on June 2, 2025.</div>
+  </div>
+  <p class="note reveal off" data-step="6" style="font-size:16px">Thrown away instead, the memory still says <span class="good">$7.52</span>. Stored, $7.52 is gone.</p>
+</section>
+
 <!-- Opening A (overnight) -->
-<section class="scene" id="opt-a" data-name="Opening A (overnight)">
+<section class="scene" id="opt-a" data-name="Opening A (overnight)" hidden>
   <p class="kicker">Opening A · overnight version</p>
   <h1>Should an agent keep the memories it rewrites?</h1>
   <p class="lede">Some memory agents rewrite a memory each time they recall it, to fit the conversation. Like a human memory recalled again and again, a stored rewrite can drift from what the user said. One real memory from our held-out data:</p>
