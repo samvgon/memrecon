@@ -511,7 +511,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <div class="toggle">Probes: <button class="btn" data-fid="all" aria-pressed="true">all 1,449</button><button class="btn" data-fid="rw" aria-pressed="false">only those whose memory was rewritten</button></div>
   <div class="grid2">
     <div class="card"><div class="label" id="fid-bars-h">Held at the end</div><svg id="fid-bars" viewBox="0 0 500 230" width="100%" role="img" aria-label="Share of probes held at the end by condition"></svg></div>
-    <div class="card"><div class="label">Difference from discard (points, 95% interval)</div><svg id="fid-diff" viewBox="0 0 500 230" width="100%" role="img" aria-label="Paired difference from discard with intervals"></svg></div>
+    <div class="card"><div class="label">Difference from discard (percentage points, 95% interval)</div><svg id="fid-diff" viewBox="0 0 500 230" width="100%" role="img" aria-label="Paired difference from discard with intervals"></svg></div>
   </div>
 <div class="card pd-card" id="fid-pd"></div>
   <p class="note" id="fid-note"></p>
@@ -1023,7 +1023,8 @@ function drawDep(){
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const x=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.45);
   const y=d3.scaleLinear().domain([-30,10]).range([H,0]);
-  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4).tickFormat(d=>(d>0?'+':'')+d+' pts').tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
+  g.append('text').attr('transform',`translate(${-m.l+12},${H/2}) rotate(-90)`).attr('text-anchor','middle').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text('percentage points');
+  g.append('g').attr('class','axis').call(d3.axisLeft(y).ticks(4).tickFormat(d=>(d>0?'+':'')+d).tickSize(-W)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
   g.append('line').attr('x1',0).attr('x2',W).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','var(--ink-3)').attr('stroke-width',1.5);
   g.append('text').attr('x',W).attr('y',y(0)-6).attr('text-anchor','end').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text('discard');
   const ax=g.append('g').attr('transform',`translate(0,${H})`);
