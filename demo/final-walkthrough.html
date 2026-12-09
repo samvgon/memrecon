@@ -463,7 +463,9 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .cost-foot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:6px}
 @media (max-width:760px){.cost-foot{grid-template-columns:minmax(0,1fr)}}
 
-.fama-pair{gap:28px}
+.fama-pair{gap:28px;align-items:stretch}
+.fama-pair>div{display:flex;flex-direction:column}
+.fama-pair>div>svg{margin-top:auto}
 </style></head><body>
 
 <div class="wrap">
