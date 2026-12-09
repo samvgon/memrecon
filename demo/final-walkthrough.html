@@ -928,11 +928,11 @@ function roundRight(x0,y0,w,h){ const r=Math.min(4,w,h/2); return `M${x0},${y0}H
 /* 4 · fidelity: held share and paired difference */
 const FID = {
   all:{n:1449, rows:[{k:'discard',v:86.7,c:1257},{k:'replace',v:75.6,c:1096,d:-11.1,lo:-15.1,hi:-6.8,p:'p ≈ 3e−27',s:'***',only:'200 vs 39'},
-                     {k:'keep',v:86.5,c:1254,d:-0.2,lo:-2.1,hi:2.1,p:'p = 0.84',s:'n.s.',only:'51 vs 48'},{k:'log',v:95.7,c:1387,d:9.0,lo:5.8,hi:12.9,p:'p ≈ 2e−21',s:'***',only:'35 vs 165'}],
-       note:'*** p < 0.001 · ** p < 0.01 · * p < 0.05 · n.s. not significant. Two-sided sign test on the probes only one condition held (discard-only vs. condition-only); 95% intervals from a bootstrap over the 7 personas, 10,000 draws.'},
+                     {k:'keep',v:86.5,c:1254,d:-0.2,lo:-2.1,hi:2.1,p:'p = 0.84',only:'51 vs 48'},{k:'log',v:95.7,c:1387,d:9.0,lo:5.8,hi:12.9,p:'p ≈ 2e−21',s:'***',only:'35 vs 165'}],
+       note:'*** p < 0.001 · ** p < 0.01 · * p < 0.05. Two-sided sign test on the probes only one condition held (discard-only vs. condition-only); 95% intervals from a bootstrap over the 7 personas, 10,000 draws.'},
   rw:{rows:[{k:'replace',v:58.5,c:299,base:87.9,cb:449,n:511,d:-29.4,lo:-41.3,hi:-17.4,p:'p ≈ 4e−32',s:'***',only:'167 vs 17'},
-            {k:'keep',v:88.1,c:503,base:89.8,cb:513,n:571,d:-1.8,lo:-6.8,hi:4.0,p:'p = 0.23',s:'n.s.',only:'33 vs 23'}],
-      note:'*** p < 0.001 · n.s. not significant (two-sided sign test). Only probes whose memory was rewritten at least once in that condition (511 under replace, 571 under keep), compared with the same probes under discard.'}
+            {k:'keep',v:88.1,c:503,base:89.8,cb:513,n:571,d:-1.8,lo:-6.8,hi:4.0,p:'p = 0.23',only:'33 vs 23'}],
+      note:'*** p < 0.001 (two-sided sign test). Only probes whose memory was rewritten at least once in that condition (511 under replace, 571 under keep), compared with the same probes under discard.'}
 };
 let fidMode='all';
 function enterFidelity(){ drawFid(); }
