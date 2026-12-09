@@ -942,7 +942,7 @@ function drawFid(){
   drawPd();
   /* left: held share */
   const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,tip:`${r.v}% of 1,449 probes held at the end`}))
-    : D.rows.flatMap(r=>[{lab:`${COND[r.k].name} · discard`,k:'discard',v:r.base,tip:`same ${r.n} probes under discard: ${r.base}%`},{lab:`${COND[r.k].name}`,k:r.k,v:r.v,tip:`${r.n} rewritten probes: ${r.v}% held`}]);
+    : D.rows.flatMap(r=>[{lab:`${COND[r.k].name}’s ${r.n}: discard`,k:'discard',v:r.base,tip:`the ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote, under discard: ${r.base}% held`},{lab:`${COND[r.k].name}’s ${r.n}: ${COND[r.k].name.toLowerCase()}`,k:r.k,v:r.v,tip:`the same ${r.n} probes under ${COND[r.k].name.toLowerCase()}: ${r.v}% held`}]);
   const svg=d3.select('#fid-bars'); svg.selectAll('*').remove();
   const m={t:8,r:56,b:24,l:150}, W=500-m.l-m.r, H=230-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
@@ -984,12 +984,13 @@ function drawPd(){
   const scope=fidMode==='all'?'all 1,449 probes':'only probes whose memory was rewritten';
   let h=`<div class="label">Probes where discard and the policy disagree · one square per probe · ${scope}</div>`;
   rows.forEach(r=>{ const [od,op]=r.only.split(' vs ').map(Number), n=fidMode==='all'?D.n:r.n, agree=n-od-op, pol=COND[r.k].name.toLowerCase();
-    const sq=(c,k,tip)=>Array.from({length:k},()=>`<i class="pq" style="background:${c}" title="${tip}"></i>`).join('');
+    const sq=(c,k,tip)=>Array.from({length:k},()=>`<i class="pq" style="background:${c}" data-tip="${tip}"></i>`).join('');
     h+=`<div class="pq-row"><span class="pd-n"><i class="wpc ${r.k==='replace'?'wp-r':'wp-k'}">${pol}</i></span>`
-      +`<div class="pq-grid">${sq('var(--s1)',od,'held only under discard: lost under '+pol)}${sq(COND[r.k].c,op,'held only under '+pol)}</div>`
+      +`<div class="pq-grid">${sq('var(--s1)',od,`<b>One probe</b><br>held under discard, lost under ${pol}<br>${od} like this`)}${sq(COND[r.k].c,op,`<b>One probe</b><br>lost under discard, held under ${pol}<br>${op} like this`)}</div>`
       +`<span class="pd-l"><b>${od}</b> lost · <b>${op}</b> saved<br><span class="pq-a">the other ${agree.toLocaleString('en-US')} of ${n.toLocaleString('en-US')} agree</span></span></div>`; });
   h+=`<div class="pd-key"><span><i class="pd-sw" style="background:var(--s1)"></i>held only under discard (lost under the policy)</span><span><i class="pd-sw" style="background:var(--s2)"></i>held only under replace</span><span><i class="pd-sw" style="background:var(--s3)"></i>held only under keep</span></div>`;
   el.innerHTML=h;
+  el.querySelectorAll('.pq').forEach(q=>{ q.onmousemove=e=>showTip(e,q.dataset.tip); q.onmouseleave=hideTip; });
   el.querySelectorAll('.pq-grid').forEach(g=>[...g.children].forEach((q,i)=>{ q.style.opacity=0; timers.push(setTimeout(()=>q.style.opacity=1, T(200+i*3))); }));
 }
 document.querySelectorAll('[data-fid]').forEach(b=> b.onclick=()=>{ fidMode=b.dataset.fid;
