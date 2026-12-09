@@ -469,19 +469,38 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 
 .err-nums{margin-bottom:12px}
 .err-nums .card{padding:10px 16px}
-.eb-row{display:grid;grid-template-columns:190px minmax(0,1fr) 28px;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);margin-top:4px}
-.eb-tr{height:12px}
-.eb-tr i{display:block;height:100%;background:var(--s2);border-radius:0 2px 2px 0;min-width:2px}
-.eb-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
-.ew-bar{display:flex;gap:2px;height:30px;margin-top:10px}
-.ew-bar i{display:flex;align-items:center;justify-content:center;font:700 13px var(--f-body);font-style:normal;color:#fff;background:var(--s2);border-radius:3px}
-.ew-bar i.ew-later{background:#a8431b}
-.ew-key{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
-.ew-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--s2);margin-right:6px;vertical-align:-1px}
-.ew-sw.ew-later{background:#a8431b}
+
+
+
+
+
+
+
+
+
+
 #errors .arrow{font-size:12px;margin:4px 0}
 #errors .mem{font-size:12px;padding:6px 8px}
 #errors .note{margin-top:6px}
+
+.eb-key{display:flex;gap:14px;font-size:11.5px;color:var(--ink-3);margin:2px 0 4px}
+.eb-row{display:grid;grid-template-columns:180px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-2);margin-top:1px}
+.eb-tr{display:flex;flex-direction:column;gap:2px}
+.eb-tr i{display:block;height:6px;border-radius:0 2px 2px 0;min-width:1px}
+.eb-r{background:var(--s2)} .eb-k{background:var(--s3)}
+.eb-row b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:12.5px}
+.eb-kn{color:var(--s3);font-weight:600}
+.ew-row{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
+.ew-row .wpc{font-size:10.5px;padding:2px 8px;text-align:center}
+.ew-bar{display:flex;height:26px;border-radius:4px;overflow:hidden}
+.ew-bar i{display:flex;align-items:center;justify-content:center;font:700 12px var(--f-body);font-style:normal;color:#fff;min-width:0}
+.ew-now.wp-r{background:var(--s2)} .ew-now.wp-k{background:var(--s3)}
+.ew-later{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 5px,transparent 5px 10px)}
+.ew-later.wp-r{background-color:var(--s2)} .ew-later.wp-k{background-color:var(--s3)}
+.ew-axis{display:flex;justify-content:space-between;margin:4px 0 0 80px;font-size:11px;color:var(--ink-3)}
+.ew-key{display:flex;flex-direction:column;gap:3px;margin-top:6px;font-size:12px;color:var(--ink-2)}
+.ew-sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ink-3);margin-right:6px;vertical-align:-1px}
+.ew-sw.ew-hatch{background:var(--ink-3) repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 2px,transparent 2px 4px)}
 </style></head><body>
 
 <div class="wrap">
@@ -606,7 +625,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <p class="kicker">Error analysis</p>
   <h2>How a rewrite loses a detail</h2>
   <p class="lede">48 sampled cases, read with every version of each memory. None of replace’s 28 losses were grading errors.</p>
-  <div class="grid2 err-nums"><div class="card"><div class="label">What happened · replace’s 28 sampled losses</div><div class="eb-row"><span>lost a detail</span><div class="eb-tr"><i style="width:46.4%"></i></div><b>13</b></div><div class="eb-row"><span>made vaguer</span><div class="eb-tr"><i style="width:21.4%"></i></div><b>6</b></div><div class="eb-row"><span>merged into another memory</span><div class="eb-tr"><i style="width:17.9%"></i></div><b>5</b></div><div class="eb-row"><span>changed a value</span><div class="eb-tr"><i style="width:14.3%"></i></div><b>4</b></div><div class="eb-row"><span>invented a detail</span><div class="eb-tr"><i style="width:0.0%"></i></div><b>0</b></div><div class="eb-row"><span>grading error</span><div class="eb-tr"><i style="width:0.0%"></i></div><b>0</b></div></div><div class="card"><div class="label">When the detail was lost</div><div class="ew-bar"><i style="flex:12">12</i><i class="ew-later" style="flex:16">16</i></div><div class="ew-key"><span><i class="ew-sw"></i>in the rewrite itself</span><span><i class="ew-sw ew-later"></i>one step later: the user’s next update was written from the rewrite</span></div><p class="note" style="margin:10px 0 0">Under keep the original stays beside the rewrite; none of the sampled copies that differ contradicts it. Labels are a first pass, being checked.</p></div></div>
+  <div class="grid2 err-nums"><div class="card"><div class="label">What happened · sampled losses</div><div class="eb-key"><span><i class="ew-sw" style="background:var(--s2)"></i>replace (28)</span><span><i class="ew-sw" style="background:var(--s3)"></i>keep (8)</span></div><div class="eb-row"><span>lost a detail</span><div class="eb-tr"><i class="eb-r" style="width:100.0%"></i><i class="eb-k" style="width:38.5%"></i></div><b>13<span class="eb-kn"> · 5</span></b></div><div class="eb-row"><span>made vaguer</span><div class="eb-tr"><i class="eb-r" style="width:46.2%"></i><i class="eb-k" style="width:0.0%"></i></div><b>6<span class="eb-kn"> · 0</span></b></div><div class="eb-row"><span>merged into another memory</span><div class="eb-tr"><i class="eb-r" style="width:38.5%"></i><i class="eb-k" style="width:7.7%"></i></div><b>5<span class="eb-kn"> · 1</span></b></div><div class="eb-row"><span>changed a value</span><div class="eb-tr"><i class="eb-r" style="width:30.8%"></i><i class="eb-k" style="width:7.7%"></i></div><b>4<span class="eb-kn"> · 1</span></b></div><div class="eb-row"><span>unclear</span><div class="eb-tr"><i class="eb-r" style="width:0.0%"></i><i class="eb-k" style="width:7.7%"></i></div><b>0<span class="eb-kn"> · 1</span></b></div><div class="eb-row"><span>invented a detail</span><div class="eb-tr"><i class="eb-r" style="width:0.0%"></i><i class="eb-k" style="width:0.0%"></i></div><b>0<span class="eb-kn"> · 0</span></b></div><div class="eb-row"><span>grading error</span><div class="eb-tr"><i class="eb-r" style="width:0.0%"></i><i class="eb-k" style="width:0.0%"></i></div><b>0<span class="eb-kn"> · 0</span></b></div></div><div class="card"><div class="label">When the detail was lost</div><div class="ew-row"><span class="wpc wp-r">replace</span><div class="ew-bar"><i class="ew-now wp-r" style="flex:12">43% (12)</i><i class="ew-later wp-r" style="flex:16">57% (16)</i></div></div><div class="ew-row"><span class="wpc wp-k">keep</span><div class="ew-bar"><i class="ew-later wp-k" style="flex:8">100% (8)</i></div></div><div class="ew-axis"><span>0%</span><span>50%</span><span>100%</span></div><div class="ew-key"><span><i class="ew-sw"></i>solid: in the rewrite itself</span><span><i class="ew-sw ew-hatch"></i>striped: one step later, in an update written from the rewrite</span></div><p class="note" style="margin:8px 0 0">Keep loses details only later, from a copy; none of its differing copies contradicts the original. Labels are a first pass, being checked.</p></div></div>
   <div class="grid3">
     <div class="card"><div class="label">1 · Narrowed to the current request</div>
       <div class="mem"><small>before</small>"The user's key stakeholders include <span class="hl">Technology Integration Partners</span>, the Audience Development Team, and the Regional Media Operations Team."</div>
