@@ -359,6 +359,16 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 @media (max-width:900px){.wp2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.wpgap-in{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){nav.dots{display:none}}
+
+.wpflow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:4px 0 6px}
+.wpf{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.wpf small{display:block;font:600 10px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
+.wpf .mono{font-size:12.5px;overflow-wrap:anywhere}
+.wpf-rw{border:1.5px dashed var(--ink-3)}
+.wpf-ar{display:flex;flex-direction:column;align-items:center;color:var(--ink-3);font-size:18px;line-height:1}
+.wpf-ar span{font-size:10.5px;letter-spacing:.04em;margin-top:3px;white-space:nowrap}
+.wp-q{font-size:14.5px;color:var(--ink-2);margin:10px 0 8px}
+@media (max-width:760px){.wpflow{grid-template-columns:minmax(0,1fr)}.wpf-ar{flex-direction:row;gap:6px}.wpf-ar span{margin:0}}
 </style></head><body>
 
 <div class="wrap">
@@ -398,10 +408,17 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 
 <!-- prior work: the write policies, and who uses each -->
 <section class="scene" id="prior" data-name="Prior work" hidden>
-  <p class="kicker">Prior work · the write policies</p>
-  <h2>After the rewrite, what gets stored?</h2>
-  <p class="lede">Rewriting memories at recall isn't new. What differs between systems is the <b>write policy</b>.</p>
-  <div class="wp-strip"><span class="wp-l">recalled</span><span class="mono">"…a quick breakfast this morning that cost <b class="good">$7.52</b>."</span><span class="wp-ar">→</span><span class="wp-l">rewrite</span><span class="mono">"…spent <b class="bad">$5.81</b> on breakfast this morning."</span></div>
+  <p class="kicker">Prior work · rewriting at recall</p>
+  <h2>Rewrite at recall, then decide what to store</h2>
+  <p class="lede">Systems rewrite a recalled memory so it fits the conversation at hand. Here the agent fit the breakfast memory to what the user had just said, and took the new amount with it.</p>
+  <div class="wpflow">
+    <div class="wpf"><small>user says · session 73</small><span class="mono">"…like the <b>$5.81</b> I spent on breakfast this morning…"</span></div>
+    <div class="wpf-ar">→<span>recalls</span></div>
+    <div class="wpf"><small>memory · from session 35</small><span class="mono">"…a quick breakfast this morning that cost <b class="good">$7.52</b>."</span></div>
+    <div class="wpf-ar">→<span>rewrites to fit</span></div>
+    <div class="wpf wpf-rw"><small>rewrite · used to answer</small><span class="mono">"…spent <b class="bad">$5.81</b> on breakfast this morning."</span></div>
+  </div>
+  <p class="wp-q"><b>Then the write policy</b> decides what is stored:</p>
   <div class="wp2">
     <div class="wpcol">
       <div class="wph"><i class="wpc wp-d">discard</i><span>throw the rewrite away</span></div>
