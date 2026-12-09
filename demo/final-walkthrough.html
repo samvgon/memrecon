@@ -530,7 +530,7 @@ body:not(.show-bk) .bk{display:none!important}
 <header>
   <div class="brand">Keep, Discard, or Verify<span>CS329Z midway · Sam Goncalves</span></div>
   <nav class="dots" id="dots" aria-label="Scenes"></nav>
-  <div class="nav"><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
+  <div class="nav"><button class="btn" id="restart" aria-label="Start over: back to the first screen, backups hidden again" title="Start over">Start over</button><button class="btn" id="tocbtn" aria-label="Back to contents">☰ Contents</button><button class="btn" id="glossbtn" aria-label="Glossary">Glossary</button><button class="btn" id="replay" aria-label="Replay this page’s animation" title="Replay this page’s animation">↻</button><button class="btn" id="prev" aria-label="Previous scene">←</button><button class="btn" id="next" aria-label="Next scene">→</button></div>
 </header>
 <main>
 
@@ -1014,6 +1014,7 @@ function go(i){
 document.getElementById('prev').onclick=()=>go(cur-1);
 document.getElementById('replay').onclick=()=>go(cur);
 document.getElementById('tocbtn').onclick=()=>go(0);
+document.getElementById('restart').onclick=()=>{ document.body.classList.remove('show-bk'); go(0); };
 (function buildToc(){ const grid=document.getElementById('toc-grid');
   scenes.forEach((sc,i)=>{ if(i===0) return; const k=sc.querySelector('.kicker'), h=sc.querySelector('h1,h2');
     const b=document.createElement('button'); b.type='button';
