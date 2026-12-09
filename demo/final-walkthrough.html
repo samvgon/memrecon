@@ -1010,7 +1010,7 @@ function drawDep(){
   const data=DEP[depMode], col=COND[depMode].c, nm=COND[depMode].name.toLowerCase();
   document.getElementById('dep-key').style.background=col; document.getElementById('dep-name').textContent=`${COND[depMode].name} minus discard, same probes`;
   const svg=d3.select('#dep'); svg.selectAll('*').remove();
-  const m={t:20,r:20,b:58,l:64}, W=900-m.l-m.r, H=290-m.t-m.b;
+  const m={t:20,r:20,b:66,l:64}, W=900-m.l-m.r, H=290-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const x=d3.scaleBand().domain(data.map(d=>d.g)).range([0,W]).padding(0.45);
   const y=d3.scaleLinear().domain([-30,10]).range([H,0]);
@@ -1020,7 +1020,10 @@ function drawDep(){
   const ax=g.append('g').attr('transform',`translate(0,${H})`);
   data.forEach(d=>{ const cx=x(d.g)+x.bandwidth()/2;
     ax.append('text').attr('x',cx).attr('y',18).attr('text-anchor','middle').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(`depth ${d.g} · n = ${d.n}`);
-    ax.append('text').attr('x',cx).attr('y',36).attr('text-anchor','middle').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text(`rewritten by the agent: ${Math.round(100*d.rw/d.n)}%`); });
+    const mw=120, sh=d.rw/d.n, mx=cx-mw/2;
+    ax.append('rect').attr('x',mx).attr('y',28).attr('width',mw).attr('height',8).attr('rx',2).attr('fill','var(--line)');
+    ax.append('rect').attr('x',mx).attr('y',28).attr('width',mw*sh).attr('height',8).attr('rx',2).attr('fill',col);
+    ax.append('text').attr('x',cx).attr('y',50).attr('text-anchor','middle').style('font','11.5px var(--f-body)').style('fill','var(--ink-3)').text(`${Math.round(100*sh)}% rewritten by the agent`); });
   const gap=d=>+(d.v-d.base).toFixed(1), bw=Math.min(90,x.bandwidth());
   const bx=d=>x(d.g)+(x.bandwidth()-bw)/2;
   const rectFor=(d,v)=>{ const y0=y(0), y1=y(v); return {y:Math.min(y0,y1), h:Math.abs(y1-y0)}; };
