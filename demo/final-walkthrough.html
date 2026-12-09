@@ -942,20 +942,21 @@ function drawFid(){
   drawPd();
   /* left: held share */
   const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,tip:`${r.v}% of 1,449 probes held at the end`}))
-    : D.rows.flatMap(r=>[{lab:`${COND[r.k].name}’s ${r.n}: discard`,k:'discard',v:r.base,tip:`the ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote, under discard: ${r.base}% held`},{lab:`${COND[r.k].name}’s ${r.n}: ${COND[r.k].name.toLowerCase()}`,k:r.k,v:r.v,tip:`the same ${r.n} probes under ${COND[r.k].name.toLowerCase()}: ${r.v}% held`}]);
+    : D.rows.flatMap(r=>[{head:`The ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote`},{lab:'under discard',k:'discard',v:r.base,tip:`the ${r.n} probes ${COND[r.k].name.toLowerCase()} rewrote, under discard: ${r.base}% held`},{lab:`under ${COND[r.k].name.toLowerCase()}`,k:r.k,v:r.v,tip:`the same ${r.n} probes under ${COND[r.k].name.toLowerCase()}: ${r.v}% held`}]);
   const svg=d3.select('#fid-bars'); svg.selectAll('*').remove();
   const m={t:8,r:56,b:24,l:150}, W=500-m.l-m.r, H=230-m.t-m.b;
   const g=svg.append('g').attr('transform',`translate(${m.l},${m.t})`);
   const y=d3.scaleBand().domain(bars.map((b,i)=>i)).range([0,H]).padding(0.32);
   const x=d3.scaleLinear().domain([0,100]).range([0,W]);
   g.append('g').attr('class','axis').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).ticks(5).tickFormat(d=>d+'%').tickSize(-H)).call(a=>a.select('.domain').remove()).call(a=>a.selectAll('line').attr('stroke','var(--line)'));
-  g.selectAll('text.l').data(bars).join('text').attr('class','l').attr('x',-10).attr('y',(d,i)=>y(i)+y.bandwidth()/2+4).attr('text-anchor','end').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(d=>d.lab);
+  g.selectAll('text.hd').data(bars.map((b,i)=>({...b,i})).filter(b=>b.head)).join('text').attr('class','hd').attr('x',-m.l+18).attr('y',d=>y(d.i)+y.bandwidth()/2+8).style('font','600 12px var(--f-body)').style('fill','var(--ink)').text(d=>d.head);
+  g.selectAll('text.l').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('text').attr('class','l').attr('x',-10).attr('y',d=>y(d.i)+y.bandwidth()/2+4).attr('text-anchor','end').style('font','13px var(--f-body)').style('fill','var(--ink-2)').text(d=>d.lab);
   const bh=Math.min(22,y.bandwidth());
-  g.selectAll('path.b').data(bars).join('path').attr('class','b').attr('fill',d=>COND[d.k].c)
-    .attr('d',(d,i)=>roundRight(0,y(i)+(y.bandwidth()-bh)/2,0,bh))
-    .transition().delay((d,i)=>T(150+i*120)).duration(T(600)).attrTween('d',(d,i)=>{const iv=d3.interpolate(0,x(d.v)); return t=>roundRight(0,y(i)+(y.bandwidth()-bh)/2,iv(t),bh);});
-  g.selectAll('text.v').data(bars).join('text').attr('class','v').attr('x',d=>x(d.v)+6).attr('y',(d,i)=>y(i)+y.bandwidth()/2+4).style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1)+'%');
-  g.selectAll('rect.hit').data(bars).join('rect').attr('class','hit').attr('x',-m.l).attr('width',W+m.l+m.r).attr('y',(d,i)=>y(i)).attr('height',y.bandwidth()).attr('fill','transparent')
+  g.selectAll('path.b').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('path').attr('class','b').attr('fill',d=>COND[d.k].c)
+    .attr('d',(d)=>roundRight(0,y(d.i)+(y.bandwidth()-bh)/2,0,bh))
+    .transition().delay((d,i)=>T(150+i*120)).duration(T(600)).attrTween('d',(d)=>{const iv=d3.interpolate(0,x(d.v)); return t=>roundRight(0,y(d.i)+(y.bandwidth()-bh)/2,iv(t),bh);});
+  g.selectAll('text.v').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('text').attr('class','v').attr('x',d=>x(d.v)+6).attr('y',d=>y(d.i)+y.bandwidth()/2+4).style('font','600 13px var(--f-body)').style('font-variant-numeric','tabular-nums').text(d=>d.v.toFixed(1)+'%');
+  g.selectAll('rect.hit').data(bars.map((b,i)=>({...b,i})).filter(b=>!b.head)).join('rect').attr('class','hit').attr('x',-m.l).attr('width',W+m.l+m.r).attr('y',d=>y(d.i)).attr('height',y.bandwidth()).attr('fill','transparent')
     .on('mousemove',(e,d)=>showTip(e,`<b>${d.lab}</b><br>${d.tip}`)).on('mouseleave',hideTip);
   /* right: paired difference with interval */
   const rows = D.rows.filter(r=>r.d!==undefined);
