@@ -1,0 +1,18 @@
+# Evidence E58
+script:       scripts/explore/E58_keep_clutter.py
+run at:       2026-12-09T09:58:34-08:00
+memrecon:     d7c9053 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed (main run); exploratory, after D64
+
+LIVE MEMORIES AT THE END, 7 test personas: share holding a current user detail, only outdated values, or none
+  (memories; characters)
+  discard                 746 memories,  88,525 characters: current 573 (77%; 82% of characters), outdated only 29 (4%; 4% of characters), none 144 (19%; 14% of characters)
+  replace                 684 memories,  84,508 characters: current 525 (77%; 81% of characters), outdated only 27 (4%; 4% of characters), none 132 (19%; 15% of characters)
+  keep                    970 memories, 126,843 characters: current 761 (78%; 82% of characters), outdated only 32 (3%; 3% of characters), none 177 (18%; 15% of characters)
+  keep: ingestion note    744 memories,  94,204 characters: current 570 (77%; 82% of characters), outdated only 29 (4%; 4% of characters), none 145 (19%; 14% of characters)
+  keep: kept copy         226 memories,  32,639 characters: current 191 (85%; 82% of characters), outdated only 3 (1%; 2% of characters), none 32 (14%; 17% of characters)
+
+keep minus discard: +38,318 characters; of keep's characters, kept copies hold 32,639, of which 5,396 are in copies with no code-graded user detail
