@@ -522,6 +522,8 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 .gr{transition:clip-path .8s cubic-bezier(.2,.7,.2,1);clip-path:inset(0 0 0 0)}
 .gr.off{clip-path:inset(0 100% 0 0)}
 @media (prefers-reduced-motion: reduce){.rv,.gr{transition:none}}
+
+body:not(.show-bk) .bk{display:none!important}
 </style></head><body>
 
 <div class="wrap">
@@ -995,12 +997,14 @@ function showTip(e, html){ tip.innerHTML = html; tip.style.opacity = 1;
   const x = Math.min(e.clientX + 14, innerWidth - 270), y = e.clientY + 14; tip.style.left = x+'px'; tip.style.top = y+'px'; }
 function hideTip(){ tip.style.opacity = 0; }
 
-scenes.forEach((s,i)=>{ const b=document.createElement('button'); b.setAttribute('aria-label', s.dataset.name); b.onclick=()=>go(i); dots.appendChild(b); });
+const TAKE_I=scenes.findIndex(s=>s.id==='takeaways');
+scenes.forEach((s,i)=>{ const b=document.createElement('button'); b.setAttribute('aria-label', s.dataset.name); b.onclick=()=>go(i); if(i>TAKE_I) b.classList.add('bk'); dots.appendChild(b); });
 
 function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
 function go(i){
   i = Math.max(0, Math.min(scenes.length-1, i));
   clearTimers(); cur = i;
+  if(i===TAKE_I || (i>TAKE_I && scenes[i].id!=='glossary')) document.body.classList.add('show-bk');
   scenes.forEach((s,j)=> s.hidden = j!==i);
   [...dots.children].forEach((b,j)=> b.setAttribute('aria-current', j===i ? 'true':'false'));
   try{ history.replaceState(null,'','#'+scenes[i].id); }catch(e){}
@@ -1014,7 +1018,7 @@ document.getElementById('tocbtn').onclick=()=>go(0);
   scenes.forEach((sc,i)=>{ if(i===0) return; const k=sc.querySelector('.kicker'), h=sc.querySelector('h1,h2');
     const b=document.createElement('button'); b.type='button';
     b.innerHTML=`<span class="num">${String(i).padStart(2,'0')}</span><span class="t">${sc.dataset.name}</span><span class="k">${k && k.textContent.toLowerCase()!==sc.dataset.name.toLowerCase() ? k.textContent : ''}</span><span class="h">${h?h.textContent:''}</span>`;
-    b.onclick=()=>go(i); grid.appendChild(b); }); })();
+    b.onclick=()=>go(i); if(i>TAKE_I) b.classList.add('bk'); grid.appendChild(b); }); })();
 addEventListener('keydown', e=>{ if(e.key==='Home'||e.key==='Escape'){ e.preventDefault(); go(0); } });
 document.getElementById('next').onclick=()=>go(cur+1);
 addEventListener('keydown', e=>{ if(e.target.closest('input,textarea')) return;
