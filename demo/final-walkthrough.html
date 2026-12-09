@@ -371,7 +371,11 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 @media (max-width:760px){.wpflow{grid-template-columns:minmax(0,1fr)}.wpf-ar{flex-direction:row;gap:6px}.wpf-ar span{margin:0}}
 
 .wpf-user{background:var(--chip);border-color:transparent;border-radius:14px 14px 14px 4px;font-size:13.5px;line-height:1.45}
-.wpf-mem{border-left:4px solid var(--s5)}
+.wpf-stack{display:flex;flex-direction:column;gap:5px}
+.wpf-stack .sk{display:block;height:7px;border-radius:4px;background:var(--line);opacity:.8}
+.wpf-mem{border:1px solid var(--s1);border-left:4px solid var(--s1);border-radius:7px;padding:5px 8px;background:var(--bg)}
+.wpf-tag{display:block;font:600 10px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--s1);margin-bottom:2px}
+.wpf-why{display:block;font-size:12px;color:var(--bad);margin-top:5px}
 .wpf-db{display:inline-block;width:9px;height:11px;border:1.5px solid var(--ink-3);border-radius:50%/3px;margin-right:5px;vertical-align:-1px}
 </style></head><body>
 
@@ -414,13 +418,17 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
 <section class="scene" id="prior" data-name="Prior work" hidden>
   <p class="kicker">Prior work · rewriting at recall</p>
   <h2>Rewrite at recall, then decide what to store</h2>
-  <p class="lede">On every user turn, the agent recalls relevant memories and rewrites them to fit the conversation. Here it fit the breakfast memory to what the user had just said, and took the new amount with it.</p>
+  <p class="lede">On every user turn, the agent searches its memory, picks what’s relevant, and rewrites it to fit the conversation. The risk: it can mistake a new event for the one it remembers.</p>
   <div class="wpflow">
     <div class="wpf wpf-user"><small>user · session 73</small><span>"It makes me think about how even simple decisions, like the <b>$5.81</b> I spent on breakfast this morning, involve a different kind of processing."</span></div>
-    <div class="wpf-ar">→<span>recalls what’s relevant</span></div>
-    <div class="wpf wpf-mem"><small><i class="wpf-db"></i>stored note · session 35</small><span class="mono">The user grabbed a quick breakfast this morning that cost <b class="good">$7.52</b>.</span></div>
+    <div class="wpf-ar">→<span>searches memory</span></div>
+    <div class="wpf wpf-stack"><small><i class="wpf-db"></i>memory · picks what’s relevant</small>
+      <i class="sk" style="width:82%"></i><i class="sk" style="width:64%"></i>
+      <div class="wpf-mem"><span class="wpf-tag">relevant · note from session 35</span><span class="mono">The user grabbed a quick breakfast this morning that cost <b class="good">$7.52</b>.</span></div>
+      <i class="sk" style="width:74%"></i>
+    </div>
     <div class="wpf-ar">→<span>rewrites for this turn</span></div>
-    <div class="wpf wpf-rw"><small>rewrite · fit to this turn</small><span class="mono">The user spent <b class="bad">$5.81</b> on breakfast this morning.</span></div>
+    <div class="wpf wpf-rw"><small>rewrite · fit to this turn</small><span class="mono">The user spent <b class="bad">$5.81</b> on breakfast this morning.</span><span class="wpf-why">treats the user’s new breakfast as the same one</span></div>
   </div>
   <p class="wp-q"><b>Then the write policy</b> decides what is stored:</p>
   <div class="wp2">
@@ -436,12 +444,12 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
         <div class="wpcol">
           <div class="wph"><i class="wpc wp-r">replace</i><span>store it over the original</span></div>
           <div class="wm off"><small>original · history only</small>The user… <b class="good">$7.52</b>.</div><div class="wm on"><small>rewrite · stored</small>The user spent <b class="bad">$5.81</b>…</div>
-          <div class="wpo"><span class="bad">✗ $7.52 lost</span></div>
+          <div class="wpo"><span class="bad">✗ $7.52 lost</span> <span class="wp-m">· overwritten as if the same breakfast</span></div>
         </div>
         <div class="wpcol">
           <div class="wph"><i class="wpc wp-k">keep</i><span>store it beside the original</span></div>
           <div class="wm on"><small>original · stored</small>The user… <b class="good">$7.52</b>.</div><div class="wm on"><small>rewrite · stored</small>The user spent <b class="bad">$5.81</b>…</div>
-          <div class="wpo"><span class="good">✓ $7.52 kept</span> <span class="wp-m">· plus a copy that disagrees</span></div>
+          <div class="wpo"><span class="good">✓ $7.52 kept</span> <span class="wp-m">· the rewrite is added as if it were a new memory</span></div>
         </div>
       </div>
       <div class="wpwho"><span class="wp-l">prior</span><b>none we found</b></div>
