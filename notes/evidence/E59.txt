@@ -1,0 +1,30 @@
+# Evidence E59
+script:       scripts/explore/E59_depth_sign_tests.py
+run at:       2026-12-09T13:45:10-08:00
+memrecon:     d927386 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed; 1449 probes from E53_c75993a3ed_probes.jsonl
+
+note/replace: probes held when told 1367
+  depth 1   n= 608  held replace  93.6%  discard  92.8%  difference +0.8 points;  only discard 7, only replace 12, sign test p = 0.359
+  depth 2   n= 389  held replace  63.5%  discard  87.4%  difference -23.9 points;  only discard 109, only replace 16, sign test p = 3.42e-18
+  depth 3   n= 173  held replace  78.6%  discard  93.1%  difference -14.5 points;  only discard 29, only replace 4, sign test p = 1.09e-05
+  depth 4+  n= 197  held replace  70.1%  discard  92.9%  difference -22.8 points;  only discard 50, only replace 5, sign test p = 2.14e-10
+
+note/keep: probes held when told 1367
+  depth 1   n= 657  held keep  94.5%  discard  91.8%  difference +2.7 points;  only discard 7, only keep 25, sign test p = 0.0021
+  depth 2   n= 331  held keep  83.7%  discard  88.8%  difference -5.1 points;  only discard 26, only keep 9, sign test p = 0.00599
+  depth 3   n= 177  held keep  89.8%  discard  91.5%  difference -1.7 points;  only discard 10, only keep 7, sign test p = 0.629
+  depth 4+  n= 202  held keep  94.6%  discard  93.6%  difference +1.0 points;  only discard 4, only keep 6, sign test p = 0.754
+
+Holm-adjusted p (8 tests):
+  replace depth 1   p = 0.359  Holm 1
+  replace depth 2   p = 3.42e-18  Holm 2.74e-17
+  replace depth 3   p = 1.09e-05  Holm 6.56e-05
+  replace depth 4+  p = 2.14e-10  Holm 1.5e-09
+  keep    depth 1   p = 0.0021  Holm 0.0105
+  keep    depth 2   p = 0.00599  Holm 0.024
+  keep    depth 3   p = 0.629  Holm 1
+  keep    depth 4+  p = 0.754  Holm 1
