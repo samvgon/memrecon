@@ -502,7 +502,7 @@ table.t th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.04e
   <p class="lede" id="fid-lede">Share of the 1,449 probes still held by some live memory at the end of the week, and each condition's paired difference from discard.</p>
   <div class="toggle">Probes: <button class="btn" data-fid="all" aria-pressed="true">all 1,449</button><button class="btn" data-fid="rw" aria-pressed="false">only those whose memory was rewritten</button></div>
   <div class="grid2">
-    <div class="card"><div class="label">Held at the end</div><svg id="fid-bars" viewBox="0 0 500 230" width="100%" role="img" aria-label="Share of probes held at the end by condition"></svg></div>
+    <div class="card"><div class="label" id="fid-bars-h">Held at the end</div><svg id="fid-bars" viewBox="0 0 500 230" width="100%" role="img" aria-label="Share of probes held at the end by condition"></svg></div>
     <div class="card"><div class="label">Difference from discard (points, 95% interval)</div><svg id="fid-diff" viewBox="0 0 500 230" width="100%" role="img" aria-label="Paired difference from discard with intervals"></svg></div>
   </div>
 <div class="card pd-card" id="fid-pd"></div>
@@ -939,6 +939,7 @@ function enterFidelity(){ drawFid(); }
 function drawFid(){
   const D = FID[fidMode];
   document.getElementById('fid-note').textContent = D.note;
+  document.getElementById('fid-bars-h').textContent = fidMode==='all' ? 'Held at the end' : 'Held at the end · the same probes under discard and each policy';
   drawPd();
   /* left: held share */
   const bars = fidMode==='all' ? D.rows.map(r=>({lab:COND[r.k].name,k:r.k,v:r.v,c:r.c,n:1449,tip:`${r.c.toLocaleString('en-US')} of 1,449 probes held at the end`}))
