@@ -4,14 +4,19 @@
 
 Some agent-memory systems rewrite a memory when they recall it, so it fits the task at hand. This project tests what happens when the agent **keeps that rewrite unchecked**: one memory agent replays simulated conversations from the Memora benchmark, and only its *write policy* changes between conditions (discard the rewrite, replace the original, keep both, verify against the original, ...). Everything else (models, prompts, retrieval, settings) is held fixed.
 
-**Status (Nov 8, 2026, midway):** Stage 0 is complete. The agent runs end to end (ingestion in two arms, recall with select-then-rewrite, the write policies discard / replace / keep, answering Memora's questions, the judge and FAMA), and every measurement has passed its pre-set check on the development personas: discard leaves memory byte-identical to ingestion alone (E38), the judge agrees with hand labels (E39: 96%, kappa 0.92, no flips), and the code grader agrees with hand labels on a held-out sample (E42: 97%, kappa 0.95). Stage 1 (keep vs. discard) on the 7 test personas is next. Every decision, with who proposed it, its evidence and whether it has been reviewed, is in [`notes/decision-log.md`](notes/decision-log.md).
+**Status (Dec 10, 2026, final report):** Stages 0 and 1 are complete; Stages 2 and 3 (verify against the original, and when to verify) have not been run yet.
+
+- **Stage 0** validated every measurement on the development personas before any condition was compared: discard leaves memory byte-identical to ingestion alone (E38), the judge agrees with hand labels (E39: 96%, kappa 0.92, no flips), and the code grader agrees with hand labels on a held-out sample (E42: 97%, kappa 0.95).
+- **Stage 1** compared the write policies on the 7 held-out test personas (1,449 probes, each a detail the user stated). Replacing a memory with the agent's unchecked rewrite loses details that discarding keeps: 75.6% are held at the end against 86.7% under discard (−11.1 points, 95% interval −15.1 to −6.8; sign test p ≈ 3×10⁻²⁷), and −29.4 points among the probes whose memory was rewritten. Keeping the rewrite beside the original is indistinguishable from discard (86.5%, −0.2 points) but stores 43% more text. On Memora's own questions (FAMA): discard 65.0, replace 55.7, keep 65.8, the log arm 64.5, and the same model reading the whole history 28.4 (E53, E54).
+
+Every decision, with who proposed it, its evidence and whether it has been reviewed, is in [`notes/decision-log.md`](notes/decision-log.md).
 
 ## Contents
 
 | Path | What it is |
 |---|---|
 | `config/models.env` | Which model serves each role (agent, judge, ...) when running locally. The default. |
-| `config/models.openrouter.env` | The same models hosted on OpenRouter, for running without the local setup. |
+| `config/models.openrouter.env` | The same agent and judge hosted on OpenRouter, for running without the local setup (the small embedding model stays local). |
 | `scripts/serve.sh` | Starts, stops and checks the local model servers. |
 | `scripts/check_models.py` | Sends one test question to each model. |
 | `scripts/monitor.py` | Live view of a run: machine and GPU memory, model servers, token use, the agent's memory, disk. |
@@ -24,14 +29,19 @@ Some agent-memory systems rewrite a memory when they recall it, so it fits the t
 | `scripts/make_grader_sample.py` | Makes the frozen, stratified sample of code-grader items (a probe and five memories from the end-of-history store) for hand labelling (D21). |
 | `scripts/run_stage0_grader_check.py` | Stage 0's code-grader check (D21): the code's found / not found against the hand labels. |
 | `scripts/make_grader_recheck.py` | Lists every code-grader verdict that D62's fixes change in the end-of-history stores, for hand labelling. |
-| `scripts/explore/` | Numbered evidence scripts (E01–E43, except those produced by the runners above); their saved outputs are in `notes/evidence/`. See its README. |
+| `scripts/build_answer_key.py` | Builds the answer key for the test personas with the frozen extractor and split pass, unchanged (D63). |
+| `scripts/run_stage1.py` | Stage 1: replays the test personas under each write policy (note arm: discard, replace, keep) and the log arm. `--pilot N` runs the first N sessions of a development persona; `--seed 1` is the fresh-call repeat. |
+| `scripts/run_stage1_answers.py` | Answers Memora's questions from each Stage 1 condition's end-of-history memory, and judges them. |
+| `scripts/run_stage1_full_history.py` | The full-history baseline: the same model answers with the whole history in context, judged the same way. |
+| `scripts/demo_trace.py`, `scripts/turn_trace.py` | Export one memory's history under each policy, or every model call behind one turn, for the walkthrough pages. Read saved records only. |
+| `scripts/explore/` | Numbered evidence scripts (E01–E59, except those produced by the runners above); their saved outputs are in `notes/evidence/`. See its README. |
 | `src/memrecon/llm.py` | The only way experiment code calls a model. |
 | `src/memrecon/embed.py`, `src/memrecon/retrieval.py` | Embeddings (cached) and retrieval: which memories are relevant to a turn. |
 | `src/memrecon/memory.py` | The memory store: memories, their lineage and depth, snapshots and the event file. |
 | `src/memrecon/ingest.py` | Saving a finished session into memory: one-call (note, log, oracle arms) and two-step (extract, then decide per fact). |
 | `src/memrecon/prompts/` | Every prompt sent to a model, one file per version (never edited once used in a run; older versions stay because the evidence that ran them cites them). **In use:** note ingestion `extract_note_v2` + `decide_note_v3` (D52), log ingestion `ingest_log_v1`, recall `select_v1` + `rewrite_v5b` (D58), answering `answer_v1` (D60), judge `judge_v1` (D61), answer key `probe_extract_v4` + `probe_split_v1` (D50). |
 | `src/memrecon/recall.py` | Recall at replay time (retrieve, select, rewrite) and the write policies (discard, replace, keep). |
-| `src/memrecon/stage0.py`, `src/memrecon/memora.py` | Stage 0's control check; reading Memora for runners. |
+| `src/memrecon/stage0.py`, `src/memrecon/stage1.py`, `src/memrecon/memora.py` | Stage 0's control check; one Stage 1 condition's run (ingestion plus recall under a write policy); reading Memora for runners. |
 | `src/memrecon/probes.py` | The drift measure's answer key: the probe extractor, the table of what is true when, and what gets graded. |
 | `src/memrecon/monitor.py` | Readers for the monitor, and the memory guard runs call before each unit of work. |
 | `src/memrecon/answer.py` | Answering Memora's questions from memory (top 50 memories, newest first). |
@@ -39,6 +49,7 @@ Some agent-memory systems rewrite a memory when they recall it, so it fits the t
 | `src/memrecon/fama.py` | Memora's FAMA score. |
 | `tests/` | Tests (`uv run pytest`). |
 | `docs/data-dictionary.md` | What the project's terms mean (arm, log arm, audit log, depth, record, probe…) and what every table, file and column holds. |
+| `demo/` | The final demo's walkthrough page and the trace files it is built from. |
 | `notes/` | Decision log, evidence, notes. |
 | `data/`, `results/` | Datasets and run outputs. Not in git. |
 
@@ -104,9 +115,32 @@ OPENROUTER_API_KEY=<your key>
 MEMRECON_ALLOW_PAID=1
 ```
 
-and check: `uv run python scripts/check_models.py`. No servers are needed. `.env` is git-ignored; never commit a key. To cap spending, also set `MEMRECON_BUDGET_USD` (e.g. `5`): the client stops making paid calls once the recorded spend reaches it. `uv run python -m memrecon.llm` shows what has been spent.
+and check: `uv run python scripts/check_models.py`. `.env` is git-ignored; never commit a key.
+
+Retrieval is not hosted: the embedding model (nomic-embed-text-v1.5, about 150 MB) runs locally even here, and is small enough for a laptop's CPU. You need `llama-server` (build llama.cpp as in A, step 1, or on macOS `brew install llama.cpp` and then `export LLAMA_SERVER="$(which llama-server)"`) and tmux, then:
+
+```bash
+uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
+scripts/serve.sh embed         # then scripts/serve.sh status until embed says "healthy"
+``` To cap spending, also set `MEMRECON_BUDGET_USD` (e.g. `5`): the client stops making paid calls once the recorded spend reaches it. `uv run python -m memrecon.llm` shows what has been spent.
 
 Hosted results will be **close to but not identical with** local ones: OpenRouter's hosts don't run the same 4-bit files (and don't state their precision), the serving software differs, and seeds may be ignored. Each role is pinned to one hosting company (DeepInfra) with no fallback, so a run doesn't switch hosts midway; if it is down, change `_HOST` in `config/models.openrouter.env`. Every saved call records which host served it.
+
+## Quick start
+
+A short pilot that runs the whole system end to end: the first 5 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. It needs no GPU: follow [Setup](#setup) with option B (hosted models plus the local embedding server), and set a spending cap in `.env`:
+
+```text
+MEMRECON_BUDGET_USD=1
+```
+
+Then:
+
+```bash
+uv run python scripts/run_stage1.py --pilot 5
+```
+
+It takes about **[TODO: time from the test run]** and costs about **[TODO: cost from the test run]** (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites were written back to memory (none under discard), and how many memories are live at the end. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Hosted answers are close to, but not identical with, the project's local runs (see option B).
 
 ## How the models are run
 
@@ -184,6 +218,46 @@ uv run python scripts/explore/run.py E43            # MEMRECON_E43_FRESH=0 skips
 
 The samples and hand labels used by steps 4 and 5 are committed in `notes/labels/` (with how each was made in its README), so the checks rerun exactly; drawing new samples (`scripts/make_judge_sample.py`, `scripts/make_grader_sample.py`) refuses to overwrite a frozen one. Because local models are not perfectly deterministic, fresh calls can differ from ours (E37); the call cache makes reruns on the same machine exact.
 
+## Reproducing Stage 1 (the final report's results)
+
+Run from the repository root with the agent, judge and embedding servers up, each long step inside `tmux`. The runners skip finished units and answer repeated calls from the cache, so an interrupted step resumes where it stopped. Steps 1 to 4 make model calls; step 5 only reads saved files.
+
+```bash
+# 1. The answer key for the test personas: the frozen extractor and split pass, unchanged (judge; ~1.5 h)
+uv run python scripts/build_answer_key.py
+# 2. The main run: 7 test personas x note arm (discard, replace, keep) + log arm (agent, embed; about 4.3 h on the EVO-X2)
+uv run python scripts/run_stage1.py
+# 3. Answers to Memora's questions from each condition's end-of-history memory, judged (agent, judge, embed; ~1-2 h)
+uv run python scripts/run_stage1_answers.py
+# 4. The full-history baseline (agent, judge; nothing else on the agent server; ~1 h)
+uv run python scripts/run_stage1_full_history.py
+# 5. The reported numbers (no model calls)
+uv run python scripts/explore/run.py E53   # fidelity: probes held at the end, paired against discard, by kind and depth
+uv run python scripts/explore/run.py E54   # FAMA on Memora's questions, and cost (answer tokens, stored text)
+uv run python scripts/explore/run.py E59   # sign tests per depth group (exploratory; reads E53's per-probe file)
+uv run python scripts/explore/run.py E58   # what keep's extra storage holds (exploratory)
+uv run python scripts/explore/run.py E55   # the error-analysis sample (reads E53's per-probe file)
+```
+
+The repeat with every agent call made afresh (request seed 1; D64 (1)), and where it differs from the main run:
+
+```bash
+uv run python scripts/run_stage1.py --seed 1      # about 3.3 h on the EVO-X2
+uv run python scripts/explore/run.py E56          # E53's analysis on the repeat
+uv run python scripts/explore/run.py E57          # where the two runs differ, session by session
+```
+
+| Result | Evidence |
+|---|---|
+| Probes held at the end per condition; paired differences from discard with intervals and sign tests; rewritten-only probes; by kind and depth | E53 |
+| FAMA per condition (with its two parts), the full-history baseline, answer tokens and stored text | E54 |
+| Error-analysis sample of details lost under replace and keep (labels: `notes/2026-12-08-e55-draft-labels.md`) | E55 |
+| The fresh-call repeat run, and where it diverges | E56, E57 |
+| What keep's extra storage holds | E58 |
+| Sign tests per depth group (exploratory) | E59 |
+
+How the analysis was fixed before any test result was seen is in decisions D63 and D64. Because local models are not perfectly deterministic, a fresh run can differ from ours in places (E56, E57 measure how much); the call cache makes reruns on the same machine exact.
+
 ## Watching a run
 
 ```bash
@@ -204,8 +278,8 @@ It shows, separately: **the machine** (system memory, GPU memory, each model ser
 
 [Memora](https://github.com/geniesinc/Memora) (Uddin et al., 2026), weekly split: 10 simulated personas, about 1,550 sessions with a per-session add/update/delete log, and 150 evaluation questions with 735 yes/no sub-questions. Pinned to commit `a6493188`. We implement Memora's FAMA score ourselves (`src/memrecon/fama.py`, tested against Memora's own code) and grade with our own judge, so our FAMA numbers are comparable with Memora's published table in formula only.
 
-Planned: a second dataset, to test whether the results transfer beyond Memora (a LongMemEval subset or LoCoMo; not chosen yet, see section 5 of the decision log).
+A second dataset, to test whether the results transfer beyond Memora, is planned but has not been run yet.
 
 ## AI use
 
-Claude (Anthropic), through Claude Code, wrote most of the code under Sam's direction, proposed parts of the design, analysed outputs and keeps the decision log; the log records, for each decision, who proposed it and whether Sam has reviewed it. Sam made the decisions, ran every experiment and made all hand labels. The full statement is in the midway report.
+Claude (Anthropic), through Claude Code, wrote most of the code under Sam's direction, proposed parts of the design, analysed outputs and keeps the decision log; the log records, for each decision, who proposed it and whether Sam has reviewed it. Sam made the decisions, ran every experiment and made all hand labels. The full statement is in the final report.

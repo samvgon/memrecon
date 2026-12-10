@@ -363,8 +363,12 @@ def test_models_file_selected_by_env(monkeypatch):
 
 def test_openrouter_config_is_complete():
     found = roles(OPENROUTER_CONFIG)
-    assert {"agent", "judge"} <= set(found)
+    assert {"agent", "judge", "embed"} <= set(found)
+    # retrieval is not hosted: the embed role is the local one, unchanged from the default models file
+    assert found["embed"] == roles(REPO_ROOT / "config" / "models.env")["embed"]
     for role, s in found.items():
+        if s["KIND"] == "embed":
+            continue
         assert s["PROVIDER"] == "openrouter", role
         for field in ("KIND", "URL", "NAME", "HOST", "KEY_ENV"):
             assert s[field], (role, field)
