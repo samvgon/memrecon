@@ -72,18 +72,20 @@ uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic
 scripts/serve.sh embed
 scripts/serve.sh status    # repeat until embed says "healthy" (the other roles are for the local setup; ignore them)
 
-# 3. Hosted models
-cp .env.example .env
 ```
 
-In `.env`, uncomment these four lines and fill in your key:
-
-```text
-MEMRECON_MODELS=config/models.openrouter.env
-OPENROUTER_API_KEY=<your key>
-MEMRECON_ALLOW_PAID=1
-MEMRECON_BUDGET_USD=1
+```bash
+# 3. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it) and writes .env,
+#    which git ignores, so the key is never committed. The four settings: use the hosted models,
+#    your key, permission to make paid calls, and a $1 cap on spending.
+printf 'OpenRouter API key: '; read -rs KEY; echo
+printf '%s\n' "MEMRECON_MODELS=config/models.openrouter.env" "OPENROUTER_API_KEY=$KEY" \
+  "MEMRECON_ALLOW_PAID=1" "MEMRECON_BUDGET_USD=1" > .env
+unset KEY
+grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no key in .env: run step 3 again"
 ```
+
+(Or by hand: `cp .env.example .env`, then in `.env` uncomment the `MEMRECON_MODELS`, `OPENROUTER_API_KEY`, `MEMRECON_ALLOW_PAID` and `MEMRECON_BUDGET_USD` lines, fill in your key, and change the budget to `1`.)
 
 ```bash
 # 4. Check that the models answer (two small paid calls), then run the pilot
