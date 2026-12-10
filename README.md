@@ -36,8 +36,10 @@ Runs the whole system end to end on a few sessions: the first 5 sessions of one 
 To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A, and skip step 3 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
 ```bash
-# 0. The tools, if you don't have them: git, uv, tmux and llama.cpp's llama-server
-brew install git uv tmux llama.cpp      # macOS (Homebrew)
+# 0. The tools: git, uv, tmux and llama.cpp's llama-server. This shows which you already have:
+for t in git uv tmux llama-server; do command -v "$t" >/dev/null && echo "ok       $t" || echo "missing  $t"; done
+# Install any that are missing:
+brew install git uv tmux llama.cpp      # macOS (Homebrew); already-installed ones are skipped
 # On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
 # and llama.cpp built as in Setup, option A, step 1.
 
