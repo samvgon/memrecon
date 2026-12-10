@@ -270,7 +270,7 @@ One command runs every step below in order, inside `tmux`, with the agent, judge
 ```bash
 scripts/reproduce_stage1.sh                   # everything: model runs, then the numbers (about 8-9 h on the EVO-X2)
 scripts/reproduce_stage1.sh --with-repeat     # also the fresh-call repeat run (seed 1) and E56, E57
-scripts/reproduce_stage1.sh --analysis-only   # only the numbers, from results already in results/ (minutes, no model calls)
+scripts/reproduce_stage1.sh --analysis-only   # only the numbers, from results already in results/ (under a minute, no model calls)
 ```
 
 It stops at the first step that fails, and can simply be run again: the runners skip finished units and answer repeated calls from the cache, so it resumes where it stopped. The numbers are written to `notes/evidence/E53.txt` and the others, replacing the committed ones, so afterwards `git diff notes/evidence/` shows where your run differs from the report's (apart from each file's header, which records the date and commit). With the hosted models (option B), the model runs make many paid calls, so set `MEMRECON_BUDGET_USD` to what you are willing to spend.

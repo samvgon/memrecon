@@ -109,7 +109,7 @@ if __name__ == "__main__":
         print(f"  user said: {lines.get((it['persona'], p['from_session'], line_of.get((it['persona'], p.get('row_id')))), '(line not found)')!r}")
         for mid in held:
             print(f"  held when told [{mid}]: {told.memories[mid].text!r}")
-        for mid in sorted(fam, key=lambda m: (end.memories[m].created_at.session_id, end.memories[m].depth)):
+        for mid in sorted(fam, key=lambda m: (end.memories[m].created_at.session_id, end.memories[m].depth, m)):  # id breaks ties, so the listing order is the same on every run
             m = end.memories[mid]
             later = [v for v in m.versions if v.at.session_id >= p["from_session"]] if it["cond"] == "replace" else m.versions[-1:]
             for v in later:

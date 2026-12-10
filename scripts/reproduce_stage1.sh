@@ -3,7 +3,7 @@
 #
 #   scripts/reproduce_stage1.sh                   # everything: model runs, then the numbers (~8-9 h on the EVO-X2)
 #   scripts/reproduce_stage1.sh --with-repeat     # also the fresh-call repeat run (seed 1, ~3.3 h) and E56, E57
-#   scripts/reproduce_stage1.sh --analysis-only   # only the numbers, from results already in results/ (minutes, no model calls)
+#   scripts/reproduce_stage1.sh --analysis-only   # only the numbers, from results already in results/ (under a minute, no model calls)
 #
 # Needs the agent, judge and embedding servers up (README, Setup), except with --analysis-only.
 # With the hosted models (Setup, option B) the model runs make many paid calls: set MEMRECON_BUDGET_USD to
