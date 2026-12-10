@@ -51,12 +51,12 @@ command -v llama-server >/dev/null || brew install llama.cpp
 #    On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
 #    and llama.cpp built as in Setup, option A, step 1.
 
-#    Then check: this should print "OK: all four tools found".
+#    Then check: this should print a green "✔ OK: all four tools found".
 missing=0
 for t in git uv tmux llama-server; do
-  command -v "$t" >/dev/null || { echo "still missing: $t"; missing=1; }
+  command -v "$t" >/dev/null || { printf '\033[1;31m✘ still missing: %s\033[0m\n' "$t"; missing=1; }
 done
-[ "$missing" -eq 0 ] && echo "OK: all four tools found"
+[ "$missing" -eq 0 ] && printf '\n\033[1;32m✔ OK: all four tools found\033[0m\n\n'
 ```
 
 ```bash
