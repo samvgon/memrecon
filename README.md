@@ -88,6 +88,7 @@ It takes about **[TODO: time from the test run]** and costs about **[TODO: cost 
 | `scripts/run_stage0_grader_check.py` | Stage 0's code-grader check (D21): the code's found / not found against the hand labels. |
 | `scripts/make_grader_recheck.py` | Lists every code-grader verdict that D62's fixes change in the end-of-history stores, for hand labelling. |
 | `scripts/build_answer_key.py` | Builds the answer key for the test personas with the frozen extractor and split pass, unchanged (D63). |
+| `scripts/reproduce_stage0.sh` | Runs every Stage 0 step in order (`--analysis-only`: only the steps without model calls). |
 | `scripts/reproduce_stage1.sh` | Runs every Stage 1 step of the final report in order (`--analysis-only`: only the numbers; `--with-repeat`: also the seed 1 repeat). |
 | `scripts/run_stage1.py` | Stage 1: replays the test personas under each write policy (note arm: discard, replace, keep) and the log arm. `--pilot N` runs the first N sessions of a development persona; `--seed 1` is the fresh-call repeat. |
 | `scripts/run_stage1_answers.py` | Answers Memora's questions from each Stage 1 condition's end-of-history memory, and judges them. |
@@ -241,7 +242,16 @@ Everything fixed before results were looked at, in one place. Each row's decisio
 
 ## Reproducing Stage 0
 
-Run from the repository root with the agent, judge and embedding servers up (setup A or B). Each step writes to `results/` (not in git) and the steps marked *evidence* save their output to `notes/evidence/`. Long steps belong in `tmux`. Times are on the EVO-X2; a cached rerun is much faster.
+One command runs every step below in order, inside `tmux`, with the agent, judge and embedding servers up:
+
+```bash
+scripts/reproduce_stage0.sh                   # everything: model runs, then the checks
+scripts/reproduce_stage0.sh --analysis-only   # only the steps without model calls: E40, E42, and E43 without its fresh re-ingestion
+```
+
+As with Stage 1, it stops at the first failed step, resumes when run again, and writes each check to its file in `notes/evidence/` (E30–E34, E38–E40, E42, E43), so `git diff notes/evidence/` shows where your run differs. Lines recording the date, commit or seconds taken always differ, and with `--analysis-only` E43's section 3 (determinism) says "skipped".
+
+What it runs, step by step. Run from the repository root with the agent, judge and embedding servers up (setup A or B). Each step writes to `results/` (not in git) and the steps marked *evidence* save their output to `notes/evidence/`. Long steps belong in `tmux`. Times are on the EVO-X2; a cached rerun is much faster.
 
 ```bash
 # 1. The answer key for the drift measure (probe extraction on the judge model, then the split pass)
