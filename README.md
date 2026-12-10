@@ -4,6 +4,8 @@
 
 Some agent-memory systems rewrite a memory when they recall it, so it fits the task at hand. This project tests what happens when the agent **keeps that rewrite unchecked**: one memory agent replays simulated conversations from the Memora benchmark, and only its *write policy* changes between conditions (discard the rewrite, replace the original, keep both, verify against the original, ...). Everything else (models, prompts, retrieval, settings) is held fixed.
 
+**To try it:** [Quick start](#quick-start) runs the whole system on a few sessions without a GPU (after [Setup](#setup), option B). **To check the reported numbers:** [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
+
 **Status (Dec 10, 2026, final report):** Stages 0 and 1 are complete; Stages 2 and 3 (verify against the original, and when to verify) have not been run yet.
 
 - **Stage 0** validated every measurement on the development personas before any condition was compared: discard leaves memory byte-identical to ingestion alone (E38), the judge agrees with hand labels (E39: 96%, kappa 0.92, no flips), and the code grader agrees with hand labels on a held-out sample (E42: 97%, kappa 0.95).
@@ -11,7 +13,23 @@ Some agent-memory systems rewrite a memory when they recall it, so it fits the t
 
 Every decision, with who proposed it, its evidence and whether it has been reviewed, is in [`notes/decision-log.md`](notes/decision-log.md).
 
-## Contents
+## Sections
+
+- [What's in the repo](#whats-in-the-repo)
+- [Setup](#setup)
+  - [A. Local models](#a-local-models-how-all-of-the-projects-own-runs-are-done)
+  - [B. Hosted models (OpenRouter)](#b-hosted-models-openrouter)
+- [Quick start](#quick-start)
+- [How the models are run](#how-the-models-are-run)
+- [What's frozen](#whats-frozen)
+- [Reproducing Stage 0](#reproducing-stage-0)
+- [Reproducing Stage 1 (the final report's results)](#reproducing-stage-1-the-final-reports-results)
+- [Watching a run](#watching-a-run)
+- [Rules this project follows](#rules-this-project-follows)
+- [Data](#data)
+- [AI use](#ai-use)
+
+## What's in the repo
 
 | Path | What it is |
 |---|---|
