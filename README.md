@@ -4,7 +4,7 @@
 
 Some agent-memory systems rewrite a memory when they recall it, so it fits the task at hand. This project tests what happens when the agent **keeps that rewrite unchecked**: one memory agent replays simulated conversations from the Memora benchmark, and only its *write policy* changes between conditions (discard the rewrite, replace the original, keep both, verify against the original, ...). Everything else (models, prompts, retrieval, settings) is held fixed.
 
-**To try it** without a GPU: first follow [Setup](#setup) with option B (hosted models), then the [Quick start](#quick-start), which runs the whole system on a few sessions. **To check the reported numbers:** see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
+**To try it** without a GPU: the [Quick start](#quick-start) runs the whole system on a few sessions, setup included. **To check the reported numbers:** see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
 **Status (Dec 10, 2026, final report):** Stages 0 and 1 are complete; Stages 2 and 3 (verify against the original, and when to verify) have not been run yet.
 
@@ -15,11 +15,11 @@ Every decision, with who proposed it, its evidence and whether it has been revie
 
 ## Sections
 
+- [Quick start](#quick-start)
 - [What's in the repo](#whats-in-the-repo)
 - [Setup](#setup)
   - [A. Local models](#a-local-models-how-all-of-the-projects-own-runs-are-done)
   - [B. Hosted models (OpenRouter)](#b-hosted-models-openrouter)
-- [Quick start](#quick-start)
 - [How the models are run](#how-the-models-are-run)
 - [What's frozen](#whats-frozen)
 - [Reproducing Stage 0](#reproducing-stage-0)
@@ -28,6 +28,44 @@ Every decision, with who proposed it, its evidence and whether it has been revie
 - [Rules this project follows](#rules-this-project-follows)
 - [Data](#data)
 - [AI use](#ai-use)
+
+## Quick start
+
+Runs the whole system end to end on a few sessions: the first 5 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. No GPU is needed: the agent runs on OpenRouter (paid; capped at $1 below), and the small embedding model runs on your own computer. You need git, [uv](https://docs.astral.sh/uv/), tmux, an [OpenRouter](https://openrouter.ai) API key, and llama.cpp's `llama-server` (on macOS: `brew install llama.cpp tmux`; on Linux, build llama.cpp as in [Setup](#a-local-models-how-all-of-the-projects-own-runs-are-done), option A, step 1).
+
+```bash
+# 1. The code and the data
+git clone https://github.com/samvgon/memrecon.git
+cd memrecon
+uv sync
+scripts/download_data.sh
+
+# 2. The local embedding server (the model is about 150 MB)
+export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
+uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
+scripts/serve.sh embed
+scripts/serve.sh status    # repeat until embed says "healthy" (the other roles are for the local setup; ignore them)
+
+# 3. Hosted models
+cp .env.example .env
+```
+
+In `.env`, uncomment these four lines and fill in your key:
+
+```text
+MEMRECON_MODELS=config/models.openrouter.env
+OPENROUTER_API_KEY=<your key>
+MEMRECON_ALLOW_PAID=1
+MEMRECON_BUDGET_USD=1
+```
+
+```bash
+# 4. Check that the models answer (two small paid calls), then run the pilot
+uv run python scripts/check_models.py
+uv run python scripts/run_stage1.py --pilot 5
+```
+
+It takes about **[TODO: time from the test run]** and costs about **[TODO: cost from the test run]** (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites were written back to memory (none under discard), and how many memories are live at the end. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Hosted answers are close to, but not identical with, the project's local runs (see option B).
 
 ## What's in the repo
 
@@ -140,25 +178,11 @@ Retrieval is not hosted: the embedding model (nomic-embed-text-v1.5, about 150 M
 ```bash
 uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
 scripts/serve.sh embed         # then scripts/serve.sh status until embed says "healthy"
-``` To cap spending, also set `MEMRECON_BUDGET_USD` (e.g. `5`): the client stops making paid calls once the recorded spend reaches it. `uv run python -m memrecon.llm` shows what has been spent.
+```
+
+To cap spending, also set `MEMRECON_BUDGET_USD` (e.g. `5`): the client stops making paid calls once the recorded spend reaches it. `uv run python -m memrecon.llm` shows what has been spent.
 
 Hosted results will be **close to but not identical with** local ones: OpenRouter's hosts don't run the same 4-bit files (and don't state their precision), the serving software differs, and seeds may be ignored. Each role is pinned to one hosting company (DeepInfra) with no fallback, so a run doesn't switch hosts midway; if it is down, change `_HOST` in `config/models.openrouter.env`. Every saved call records which host served it.
-
-## Quick start
-
-A short pilot that runs the whole system end to end: the first 5 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. It needs no GPU: follow [Setup](#setup) with option B (hosted models plus the local embedding server), and set a spending cap in `.env`:
-
-```text
-MEMRECON_BUDGET_USD=1
-```
-
-Then:
-
-```bash
-uv run python scripts/run_stage1.py --pilot 5
-```
-
-It takes about **[TODO: time from the test run]** and costs about **[TODO: cost from the test run]** (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites were written back to memory (none under discard), and how many memories are live at the end. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Hosted answers are close to, but not identical with, the project's local runs (see option B).
 
 ## How the models are run
 
