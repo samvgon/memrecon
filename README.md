@@ -36,13 +36,23 @@ Runs the whole system end to end on a few sessions: the first 5 sessions of one 
 To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A, and skip step 3 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
 ```bash
-# 0. The tools: git, uv, tmux and llama.cpp's llama-server. This shows which you already have:
-for t in git uv tmux llama-server; do command -v "$t" >/dev/null && echo "ok       $t" || echo "missing  $t"; done
-# On macOS, this installs with Homebrew only the ones reported missing (llama-server comes in the llama.cpp package):
-for t in git uv tmux; do command -v "$t" >/dev/null || brew install "$t"; done; command -v llama-server >/dev/null || brew install llama.cpp
-# On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
-# and llama.cpp built as in Setup, option A, step 1.
+# 0. The tools: git, uv, tmux, and llama-server (from llama.cpp).
+#    Which do you already have?
+for t in git uv tmux llama-server; do
+  command -v "$t" >/dev/null && echo "ok       $t" || echo "missing  $t"
+done
 
+#    On macOS, install the missing ones with Homebrew:
+for t in git uv tmux; do
+  command -v "$t" >/dev/null || brew install "$t"
+done
+command -v llama-server >/dev/null || brew install llama.cpp
+
+#    On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
+#    and llama.cpp built as in Setup, option A, step 1.
+```
+
+```bash
 # 1. The code and the data
 git clone https://github.com/samvgon/memrecon.git
 cd memrecon
