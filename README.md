@@ -33,6 +33,8 @@ Every decision, with who proposed it, its evidence and whether it has been revie
 
 Runs the whole system end to end on a few sessions: the first 5 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. No GPU is needed: the agent runs on OpenRouter (paid; capped at $1 below), and the small embedding model runs on your own computer. You need git, [uv](https://docs.astral.sh/uv/), tmux, an [OpenRouter](https://openrouter.ai) API key, and llama.cpp's `llama-server` (on macOS: `brew install llama.cpp tmux`; on Linux, build llama.cpp as in [Setup](#a-local-models-how-all-of-the-projects-own-runs-are-done), option A, step 1).
 
+To run with the project's own local models instead (a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A, and skip step 3 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
+
 ```bash
 # 1. The code and the data
 git clone https://github.com/samvgon/memrecon.git
