@@ -88,6 +88,7 @@ It takes about **[TODO: time from the test run]** and costs about **[TODO: cost 
 | `scripts/run_stage0_grader_check.py` | Stage 0's code-grader check (D21): the code's found / not found against the hand labels. |
 | `scripts/make_grader_recheck.py` | Lists every code-grader verdict that D62's fixes change in the end-of-history stores, for hand labelling. |
 | `scripts/build_answer_key.py` | Builds the answer key for the test personas with the frozen extractor and split pass, unchanged (D63). |
+| `scripts/reproduce_stage1.sh` | Runs every Stage 1 step of the final report in order (`--analysis-only`: only the numbers; `--with-repeat`: also the seed 1 repeat). |
 | `scripts/run_stage1.py` | Stage 1: replays the test personas under each write policy (note arm: discard, replace, keep) and the log arm. `--pilot N` runs the first N sessions of a development persona; `--seed 1` is the fresh-call repeat. |
 | `scripts/run_stage1_answers.py` | Answers Memora's questions from each Stage 1 condition's end-of-history memory, and judges them. |
 | `scripts/run_stage1_full_history.py` | The full-history baseline: the same model answers with the whole history in context, judged the same way. |
@@ -264,7 +265,17 @@ The samples and hand labels used by steps 4 and 5 are committed in `notes/labels
 
 ## Reproducing Stage 1 (the final report's results)
 
-Run from the repository root with the agent, judge and embedding servers up, each long step inside `tmux`. The runners skip finished units and answer repeated calls from the cache, so an interrupted step resumes where it stopped. Steps 1 to 4 make model calls; step 5 only reads saved files.
+One command runs every step below in order, inside `tmux`, with the agent, judge and embedding servers up:
+
+```bash
+scripts/reproduce_stage1.sh                   # everything: model runs, then the numbers (about 8-9 h on the EVO-X2)
+scripts/reproduce_stage1.sh --with-repeat     # also the fresh-call repeat run (seed 1) and E56, E57
+scripts/reproduce_stage1.sh --analysis-only   # only the numbers, from results already in results/ (minutes, no model calls)
+```
+
+It stops at the first step that fails, and can simply be run again: the runners skip finished units and answer repeated calls from the cache, so it resumes where it stopped. The numbers are written to `notes/evidence/E53.txt` and the others, replacing the committed ones, so afterwards `git diff notes/evidence/` shows where your run differs from the report's (apart from each file's header, which records the date and commit). With the hosted models (option B), the model runs make many paid calls, so set `MEMRECON_BUDGET_USD` to what you are willing to spend.
+
+What it runs, step by step (steps 1 to 4 make model calls; step 5 only reads saved files):
 
 ```bash
 # 1. The answer key for the test personas: the frozen extractor and split pass, unchanged (judge; ~1.5 h)
