@@ -78,7 +78,7 @@ scripts/serve.sh status    # repeat until embed says "healthy" (the other roles 
 # 3. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it) and writes .env,
 #    which git ignores, so the key is never committed. The four settings: use the hosted models,
 #    your key, permission to make paid calls, and a $1 cap on spending.
-printf 'OpenRouter API key: '; read -rs KEY; echo
+printf '\nOpenRouter API key: '; read -rs KEY; echo
 printf '%s\n' "MEMRECON_MODELS=config/models.openrouter.env" "OPENROUTER_API_KEY=$KEY" \
   "MEMRECON_ALLOW_PAID=1" "MEMRECON_BUDGET_USD=1" > .env
 unset KEY
