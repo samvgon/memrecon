@@ -38,8 +38,8 @@ To run with the project's own local models instead (requires a machine with well
 ```bash
 # 0. The tools: git, uv, tmux and llama.cpp's llama-server. This shows which you already have:
 for t in git uv tmux llama-server; do command -v "$t" >/dev/null && echo "ok       $t" || echo "missing  $t"; done
-# Install any that are missing:
-brew install git uv tmux llama.cpp      # macOS (Homebrew); already-installed ones are skipped
+# Install only the missing ones, e.g. on macOS with Homebrew (llama-server comes with llama.cpp):
+brew install tmux llama.cpp
 # On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
 # and llama.cpp built as in Setup, option A, step 1.
 
