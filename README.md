@@ -4,7 +4,7 @@
 
 Some agent-memory systems rewrite a memory when they recall it, so it fits the task at hand. This project tests what happens when the agent **keeps that rewrite unchecked**: one memory agent replays simulated conversations from the Memora benchmark, and only its *write policy* changes between conditions (discard the rewrite, replace the original, keep both, verify against the original, ...). Everything else (models, prompts, retrieval, settings) is held fixed.
 
-**To try it:** [Quick start](#quick-start) runs the whole system on a few sessions without a GPU (after [Setup](#setup), option B). **To check the reported numbers:** [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
+**To try it** without a GPU: first follow [Setup](#setup) with option B (hosted models), then the [Quick start](#quick-start), which runs the whole system on a few sessions. **To check the reported numbers:** see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
 **Status (Dec 10, 2026, final report):** Stages 0 and 1 are complete; Stages 2 and 3 (verify against the original, and when to verify) have not been run yet.
 
