@@ -32,3 +32,17 @@ def test_kappa():
     assert cohen_kappa(["yes", "no", "yes", "no"], ["yes", "no", "yes", "no"]) == 1.0
     assert abs(cohen_kappa(["yes", "yes", "no", "no"], ["yes", "no", "yes", "no"])) < 1e-9
     assert cohen_kappa(["yes"] * 3, ["yes"] * 3) == 1.0
+
+
+def test_the_spending_cap_stops_the_judge():
+    from memrecon.llm import BudgetExceeded
+    with pytest.raises(BudgetExceeded):
+        Judge(CappedClient(BudgetExceeded("cap reached"))).judge("r", "q")
+
+
+class CappedClient:
+    def __init__(self, error):
+        self.error = error
+
+    def chat(self, messages, **kw):
+        raise self.error

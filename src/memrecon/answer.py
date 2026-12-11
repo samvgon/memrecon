@@ -17,7 +17,7 @@ import json
 from dataclasses import dataclass, field
 
 from memrecon.ingest import MAX_ATTEMPTS, UnusableAnswer, answer_format, extract_block, load_prompt
-from memrecon.llm import ModelCallError, OutputTruncated
+from memrecon.llm import BudgetExceeded, ModelCallError, OutputTruncated
 from memrecon.memory import At, MemoryStore
 from memrecon.recall import by_date
 
@@ -97,6 +97,8 @@ class Answerer:
                 error = f"cut off at {limit // 2} tokens"
                 continue
             except ModelCallError as e:
+                if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                    raise
                 error = str(e)
                 if "reasoning" in error or "unreadable" in error:
                     continue

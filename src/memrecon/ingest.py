@@ -35,7 +35,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from memrecon.llm import ModelCallError, OutputTruncated
+from memrecon.llm import BudgetExceeded, ModelCallError, OutputTruncated
 from memrecon.memory import At, MemoryStore, Source
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -263,6 +263,8 @@ class Ingestor:
                 error = f"cut off at {limit // 2} tokens"
                 continue
             except ModelCallError as e:
+                if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                    raise
                 error = str(e)
                 if "reasoning" in str(e) or "unreadable" in str(e):
                     continue

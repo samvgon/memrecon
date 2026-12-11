@@ -400,3 +400,11 @@ def test_decide_v3_shows_the_other_facts_and_v2_does_not():
     v3 = run("decide_note_v3")
     assert any("Other facts from this conversation:\n- The user is working on a proposal titled 'Atlas'." in m for m in v3)
     assert all("Other facts" not in m for m in run("decide_note_v2"))
+
+
+def test_the_spending_cap_stops_ingestion():
+    """BudgetExceeded is a ModelCallError, but it must stop the run, not be recorded as one failed session."""
+    from memrecon.llm import BudgetExceeded
+    capped = ScriptedClient(BudgetExceeded("recorded spending $1.0000 has reached MEMRECON_BUDGET_USD=$1.00"))
+    with pytest.raises(BudgetExceeded):
+        Ingestor(capped, MemoryStore("p")).ingest_note(SESSION)

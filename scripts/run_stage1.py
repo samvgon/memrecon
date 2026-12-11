@@ -18,7 +18,7 @@ import sys
 import time
 
 from memrecon.embed import Embedder
-from memrecon.llm import client as model_client, endpoint
+from memrecon.llm import BudgetExceeded, client as model_client, endpoint
 from memrecon.memora import ROOT, dev_personas, sessions as load_sessions, test_personas
 from memrecon.monitor import wait_for_memory
 from memrecon.recall import RECALL_K, RECALL_THRESHOLD, REWRITE_PROMPT, SELECT_PROMPT
@@ -89,8 +89,13 @@ for persona in personas:
             continue
         out = next_attempt(unit)
         progress(f"{persona} {arm}/{pol}: {len(sessions)} sessions -> {out.relative_to(ROOT)}")
-        summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1" if not args.seed else f"stage1-seed{args.seed}",
-                                    progress=progress, guard=lambda: wait_for_memory(say=progress)))
+        try:
+            summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1" if not args.seed else f"stage1-seed{args.seed}",
+                                        progress=progress, guard=lambda: wait_for_memory(say=progress)))
+        except BudgetExceeded as e:
+            progress(f"STOPPED: {e}. {persona} {arm}/{pol} is not finished. Raise MEMRECON_BUDGET_USD in .env and run the same "
+                     "command again: finished conditions are skipped and calls already made are answered from the cache.")
+            sys.exit(3)
 
 cols = ["sessions", "turns_with_recall", "found", "selected", "rewrites", "unchanged", "written", "failures", "ingest_failures",
         "live_memories_at_end", "memories_ever", "seconds"]

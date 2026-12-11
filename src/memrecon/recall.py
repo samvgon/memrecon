@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import date as _date
 
 from memrecon.ingest import MAX_ATTEMPTS, UnusableAnswer, answer_format, extract_block, load_prompt, render_conversation
-from memrecon.llm import ModelCallError, OutputTruncated
+from memrecon.llm import BudgetExceeded, ModelCallError, OutputTruncated
 from memrecon.memory import At, MemoryStore
 
 RECALL_K = 3  # D37
@@ -275,6 +275,8 @@ class Recaller:
                 error = f"cut off at {limit // 2} tokens"
                 continue
             except ModelCallError as e:
+                if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                    raise
                 error = str(e)
                 if "reasoning" in str(e) or "unreadable" in str(e):
                     continue

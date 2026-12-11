@@ -199,3 +199,21 @@ def test_rewrite_v5c_shows_the_date_without_the_word_conversation_in_the_memory_
 def test_the_frozen_prompts():
     from memrecon.recall import REWRITE_PROMPT, SELECT_PROMPT
     assert (SELECT_PROMPT, REWRITE_PROMPT) == ("select_v1", "rewrite_v5b")  # D54, D58
+
+
+def test_the_spending_cap_stops_recall():
+    """A failed call is counted and the run goes on; reaching the spending cap stops it (so the unit is not marked finished)."""
+    from memrecon.llm import BudgetExceeded
+    cap = BudgetExceeded("recorded spending $1.0000 has reached MEMRECON_BUDGET_USD=$1.00")
+
+    class Capped(ScriptedClient):  # raises the scripted exceptions instead of returning them
+        def chat(self, messages, **kw):
+            reply = super().chat(messages, **kw)
+            if isinstance(reply.content, Exception):
+                raise reply.content
+            return reply
+
+    for replies in ((cap,), (useful(1), cap)):  # at the select call, and at the rewrite call
+        recaller = Recaller(Capped(*replies), store_with(BUDGET, STEPS), Retriever(ToyEmbedder()), Replace(), persona="p")
+        with pytest.raises(BudgetExceeded):
+            recaller.recall_session(SESSION)

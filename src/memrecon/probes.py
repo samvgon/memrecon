@@ -29,7 +29,7 @@ import re
 from dataclasses import asdict, dataclass
 
 from .ingest import MAX_ATTEMPTS, UnusableAnswer, answer_format, extract_block, load_prompt, render_conversation
-from .llm import ModelCallError, OutputTruncated
+from .llm import BudgetExceeded, ModelCallError, OutputTruncated
 
 PROMPT = "probe_extract_v1"
 KINDS = ("number", "date", "name", "title", "item", "task", "preference")
@@ -383,6 +383,8 @@ class ProbeExtractor:
                 error = f"cut off at {limit // 2} tokens"
                 continue
             except ModelCallError as e:
+                if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                    raise
                 error = str(e)
                 if "reasoning" in str(e) or "unreadable" in str(e):
                     continue

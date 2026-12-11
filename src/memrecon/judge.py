@@ -14,7 +14,7 @@ so the call is made again rather than read from the cache).
 from __future__ import annotations
 
 from memrecon.ingest import MAX_ATTEMPTS, UnusableAnswer, answer_format, extract_block, load_prompt
-from memrecon.llm import ModelCallError, OutputTruncated
+from memrecon.llm import BudgetExceeded, ModelCallError, OutputTruncated
 
 JUDGE_PROMPT = "judge_v1"  # D61
 
@@ -53,6 +53,8 @@ class Judge:
                 error = f"cut off at {limit // 2} tokens"
                 continue
             except ModelCallError as e:
+                if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                    raise
                 error = str(e)
                 if "reasoning" in error or "unreadable" in error:
                     continue

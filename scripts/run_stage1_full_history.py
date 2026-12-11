@@ -23,7 +23,7 @@ import urllib.request
 
 from memrecon.answer import questions
 from memrecon.judge import JUDGE_PROMPT, Judge
-from memrecon.llm import ModelCallError, OutputTruncated, client as model_client, endpoint, models_file, roles
+from memrecon.llm import BudgetExceeded, ModelCallError, OutputTruncated, client as model_client, endpoint, models_file, roles
 from memrecon.memora import ROOT, WEEKLY, sessions, test_personas
 from memrecon.monitor import wait_for_memory
 from memrecon.recall import REWRITE_PROMPT, SELECT_PROMPT
@@ -113,6 +113,8 @@ def ask(c, messages, meta, limit=1024):  # as E50's call(): double the limit whe
             limit *= 2
             error = f"cut off at {limit // 2} tokens"
         except ModelCallError as e:
+            if isinstance(e, BudgetExceeded):  # the spending cap stops the run; never treat it as one failed call
+                raise
             error = str(e)
             if "reasoning" in error or "unreadable" in error:
                 continue
