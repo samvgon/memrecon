@@ -33,7 +33,7 @@ Every decision, with who proposed it, its evidence and whether it has been revie
 
 Runs the whole system end to end on a few sessions: the first 5 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. No GPU is needed: the agent runs on OpenRouter (paid; capped at $1 below), and the small embedding model runs on your own computer. You also need an [OpenRouter](https://openrouter.ai) API key.
 
-To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A, and skip step 3 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
+To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A (which starts all three servers), then do steps 1 and 4 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
 ```bash
 # 0. The tools: git, uv, tmux, and llama-server (from llama.cpp).
@@ -65,27 +65,28 @@ git clone https://github.com/samvgon/memrecon.git
 cd memrecon
 uv sync
 scripts/download_data.sh
-
-# 2. The local embedding server (the model is about 150 MB)
-export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
-uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-scripts/serve.sh embed
-scripts/serve.sh status    # repeat until embed says "healthy" (the other roles are for the local setup; ignore them)
-
 ```
 
 ```bash
-# 3. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it) and writes .env,
+# 2. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it) and writes .env,
 #    which git ignores, so the key is never committed. The four settings: use the hosted models,
 #    your key, permission to make paid calls, and a $1 cap on spending.
 printf '\nOpenRouter API key: '; read -rs KEY; echo
 printf '%s\n' "MEMRECON_MODELS=config/models.openrouter.env" "OPENROUTER_API_KEY=$KEY" \
   "MEMRECON_ALLOW_PAID=1" "MEMRECON_BUDGET_USD=1" > .env
 unset KEY
-grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no key in .env: run step 3 again"
+grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no key in .env: run step 2 again"
 ```
 
 (Or by hand: `cp .env.example .env`, then in `.env` uncomment the `MEMRECON_MODELS`, `OPENROUTER_API_KEY`, `MEMRECON_ALLOW_PAID` and `MEMRECON_BUDGET_USD` lines, fill in your key, and change the budget to `1`.)
+
+```bash
+# 3. The local embedding server (the model is about 150 MB)
+export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
+uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
+scripts/serve.sh embed
+scripts/serve.sh status    # repeat until embed says "healthy" (agent and judge show as hosted: nothing to start)
+```
 
 ```bash
 # 4. Check that the models answer (two small paid calls), then run the pilot

@@ -5,8 +5,8 @@
 #   scripts/serve.sh status       # which servers are up
 #   scripts/serve.sh stop agent
 #
-# Which model serves each role is set in config/models.env (D18), the same
-# file the Python client reads by default. This script only starts local
+# Which model serves each role is set in config/models.env (D18), or the file
+# MEMRECON_MODELS names in .env, the same file the Python client reads. This script only starts local
 # llama.cpp servers; hosted roles (config/models.openrouter.env, D22) need none. Each server runs in its own detached tmux
 # session named after the role and appends its output to ~/logs/<role>.log.
 # Models are loaded by path, so nothing is downloaded, and each gets a fixed
@@ -15,7 +15,18 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG="$REPO/config/models.env"
+# The models file, as the Python client chooses it (src/memrecon/llm.py): MEMRECON_MODELS from the
+# environment or .env, relative to the repo or absolute; otherwise config/models.env. With the hosted
+# file, only the embed role is local, and status shows the others as hosted.
+MODELS="${MEMRECON_MODELS:-}"
+if [ -z "$MODELS" ] && [ -f "$REPO/.env" ]; then
+  MODELS="$(sed -n 's/^[[:space:]]*MEMRECON_MODELS=[[:space:]]*//p' "$REPO/.env" | tail -n 1)"
+fi
+case "$MODELS" in
+  "") CONFIG="$REPO/config/models.env" ;;
+  /* | "~"*) CONFIG="${MODELS/#\~/$HOME}" ;;
+  *) CONFIG="$REPO/$MODELS" ;;
+esac
 LLAMA_SERVER="${LLAMA_SERVER:-$HOME/llama.cpp/build/bin/llama-server}"
 LOGS="$HOME/logs"
 CHAT_FLAGS=(-np 1 -ngl 99 --jinja --no-mmproj --no-reasoning-preserve --metrics)
@@ -76,7 +87,7 @@ ALIAS="$(setting "$role" NAME)"
 PORT="$(setting "$role" PORT)"
 CTX="$(setting "$role" CTX)"
 for v in KIND MODEL ALIAS PORT CTX; do
-  [ -n "${!v}" ] || { echo "config/models.env is missing a setting for $role ($v)" >&2; exit 1; }
+  [ -n "${!v}" ] || { echo "$CONFIG is missing a setting for $role ($v)" >&2; exit 1; }
 done
 case "$KIND" in
   chat) FLAGS=(-c "$CTX" "${CHAT_FLAGS[@]}") ;;
