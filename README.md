@@ -175,6 +175,7 @@ uv run python scripts/run_stage1.py --pilot 1000 --personas financial_analyst ma
 | `src/memrecon/judge.py` | The judge for Memora's yes/no sub-questions, and Cohen's kappa. |
 | `src/memrecon/fama.py` | Memora's FAMA score. |
 | `tests/` | Tests (`uv run pytest`). |
+| `docs/results-release.md` | What the released results archive holds, how to use it, and where its data comes from (the notice that goes with it). |
 | `docs/data-dictionary.md` | What the project's terms mean (arm, log arm, audit log, depth, record, probe…) and what every table, file and column holds. |
 | `demo/` | The final demo's walkthrough page and the trace files it is built from. |
 | `notes/` | Decision log, evidence, notes. |
@@ -344,7 +345,19 @@ The samples and hand labels used by steps 4 and 5 are committed in `notes/labels
 
 ## Reproducing Stage 1 (the final report's results)
 
-One command runs every step below in order, inside `tmux`, with the agent, judge and embedding servers up:
+**Without rerunning anything.** The saved results behind the report are attached to the `final-report` release (about [SIZE], download once). From the root of the repository, after `uv sync` and `scripts/download_data.sh`, this recomputes every reported number for both stages in under a minute, with no model calls:
+
+```bash
+curl -L -O https://github.com/samvgon/memrecon/releases/download/final-report/memrecon-results-final-report.tar.gz
+tar -xzf memrecon-results-final-report.tar.gz
+scripts/reproduce_stage1.sh --analysis-only --with-repeat
+scripts/reproduce_stage0.sh --analysis-only
+git diff --stat notes/evidence/
+```
+
+The last command shows where the recomputed evidence files differ from the committed ones: only the header lines recording the date and commit, and E43's section 3, which `--analysis-only` skips. What the archive holds, and its provenance (it is derived from Memora, Apache 2.0), is in [`docs/results-release.md`](docs/results-release.md).
+
+**Rerunning everything.** One command runs every step below in order, inside `tmux`, with the agent, judge and embedding servers up:
 
 ```bash
 scripts/reproduce_stage1.sh                   # everything: model runs, then the numbers (about 8-9 h on the EVO-X2)
