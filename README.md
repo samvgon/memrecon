@@ -31,7 +31,7 @@ Every decision, with who proposed it, its evidence and whether it has been revie
 
 ## Quick start
 
-Runs the whole system end to end on a few sessions: the first 30 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. No GPU is needed: the agent runs on OpenRouter (paid; capped at $1 below), and the small embedding model runs on your own computer. You also need an [OpenRouter](https://openrouter.ai) API key. It runs on macOS and Linux; on Windows, use [WSL 2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu and follow the Linux notes (not tested on Windows).
+Runs the whole system end to end on a few sessions: the first 40 sessions of one development persona, replayed under each write policy (discard, replace, keep) and in the log arm. No GPU is needed: the agent runs on OpenRouter (paid; capped at $1 below), and the small embedding model runs on your own computer. You also need an [OpenRouter](https://openrouter.ai) API key. It runs on macOS and Linux; on Windows, use [WSL 2](https://learn.microsoft.com/windows/wsl/install) with Ubuntu and follow the Linux notes (not tested on Windows).
 
 To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A (which starts all three servers), then do steps 1 and 4 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
@@ -96,10 +96,10 @@ scripts/serve.sh embed
 ```bash
 # 4. Check that the models answer (two small paid calls), then run the pilot
 uv run python scripts/check_models.py
-uv run python scripts/run_stage1.py --pilot 30
+uv run python scripts/run_stage1.py --pilot 40
 ```
 
-On a laptop it takes about 2 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 14 turns triggered recall and 7 memories were rewritten, and one rewrite changed its memory: discard dropped it, replace wrote it over the memory, and keep stored it beside the original (one more memory ever). Over a whole persona's history, that difference grows into the results in the report.
+On a laptop it takes about 3 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 21 turns triggered recall and 15 memories were rewritten. Discard wrote none of the rewrites back; replace wrote 4 over their memories; keep stored 5 beside their originals, so it ended with 44 live memories against 42. Over a whole persona's history, that difference grows into the results in the report.
 
 To go further, the same setup runs the three development personas' whole histories (about 465 sessions):
 
@@ -107,7 +107,7 @@ To go further, the same setup runs the three development personas' whole histori
 uv run python scripts/run_stage1.py --pilot 1000 --personas financial_analyst management_consultant sales_manager
 ```
 
-We have not timed this with the hosted models. Scaled from the 30-session run, expect roughly an hour and about $1; later sessions recall far more often than the first 30, so raise the cap first (`MEMRECON_BUDGET_USD=3` in `.env`). If the cap is reached, the run stops cleanly; raise it and run the same command again to continue. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Answers from the hosted models are close to, but not identical with, those from the project's local models; [option B](#b-hosted-models-openrouter) explains why.
+We have not timed this with the hosted models. Scaled from the 40-session run, expect roughly an hour and about $1; later sessions recall far more often than the first 40, so raise the cap first (`MEMRECON_BUDGET_USD=3` in `.env`). If the cap is reached, the run stops cleanly; raise it and run the same command again to continue. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Answers from the hosted models are close to, but not identical with, those from the project's local models; [option B](#b-hosted-models-openrouter) explains why.
 
 ## What's in the repo
 
