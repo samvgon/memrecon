@@ -84,8 +84,7 @@ grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no 
 # 3. The local embedding server (the model is about 150 MB)
 export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
 uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-scripts/serve.sh embed
-scripts/serve.sh status    # repeat until embed says "healthy" (agent and judge show as hosted: nothing to start)
+scripts/serve.sh embed     # waits until the server is ready, then prints ✔ (a few seconds to a minute)
 ```
 
 ```bash
@@ -182,7 +181,7 @@ The project's runs use a GMKtec EVO-X2 (128 GB unified memory, Ubuntu) with llam
    scripts/serve.sh agent
    scripts/serve.sh judge
    scripts/serve.sh embed         # retrieval (nomic-embed-text-v1.5, port 8082)
-   scripts/serve.sh status        # wait until all three say "healthy" (a minute or two)
+   scripts/serve.sh status        # all three "healthy" (each start above waits until its server is ready)
    uv run python scripts/check_models.py
    ```
 
@@ -208,7 +207,7 @@ Retrieval is not hosted: the embedding model (nomic-embed-text-v1.5, about 150 M
 
 ```bash
 uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-scripts/serve.sh embed         # then scripts/serve.sh status until embed says "healthy"
+scripts/serve.sh embed         # waits until the server is ready, then prints ✔
 ```
 
 To cap spending, also set `MEMRECON_BUDGET_USD` (e.g. `5`): the client stops making paid calls once the recorded spend reaches it. `uv run python -m memrecon.llm` shows what has been spent.

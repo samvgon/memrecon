@@ -125,4 +125,21 @@ cmd=("$LLAMA_SERVER" -m "$MODEL" --alias "$ALIAS" --port "$PORT" "${FLAGS[@]}")
 
 tmux new-session -d -s "$role" "$(printf '%q ' "${cmd[@]}") 2>&1 | tee -a $(printf '%q' "$LOGS/$role.log")"
 echo "started $role in tmux session '$role' (port $PORT); log: $LOGS/$role.log"
-echo "check with: scripts/serve.sh status   (loading takes a minute or two)"
+
+# Wait until the server answers, so the next command can use it (loading takes from seconds to a few minutes).
+printf 'loading'
+for _ in $(seq 1 300); do   # every 2 s, up to 10 minutes
+  if curl -sf "http://localhost:$PORT/health" >/dev/null 2>&1; then
+    printf '\n\033[1;32m✔ %s is ready (port %s)\033[0m\n' "$role" "$PORT"
+    exit 0
+  fi
+  if ! tmux has-session -t "$role" 2>/dev/null; then
+    printf '\n\033[1;31m✘ %s stopped while loading.\033[0m The end of its log (%s):\n' "$role" "$LOGS/$role.log"
+    tail -n 20 "$LOGS/$role.log"
+    exit 1
+  fi
+  printf '.'
+  sleep 2
+done
+printf '\n\033[1;31m✘ %s did not answer within 10 minutes.\033[0m Check scripts/serve.sh status and its log, %s\n' "$role" "$LOGS/$role.log"
+exit 1
