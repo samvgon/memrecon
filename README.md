@@ -54,7 +54,9 @@ command -v llama-server >/dev/null || brew install llama.cpp
 #    Then check: this should print a green "✔ OK: all four tools found".
 missing=0
 for t in git uv tmux llama-server; do
-  command -v "$t" >/dev/null || { printf '\033[1;31m✘ still missing: %s\033[0m\n' "$t"; missing=1; }
+  command -v "$t" >/dev/null || {
+    printf '\033[1;31m✘ still missing: %s\033[0m\n' "$t"; missing=1
+  }
 done
 [ "$missing" -eq 0 ] && printf '\n\033[1;32m✔ OK: all four tools found\033[0m\n\n'
 ```
@@ -68,23 +70,27 @@ scripts/download_data.sh
 ```
 
 ```bash
-# 2. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it) and writes .env,
-#    which git ignores, so the key is never committed. The four settings: use the hosted models,
-#    your key, permission to make paid calls, and a $1 cap on spending.
+# 2. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it)
+#    and writes .env, which git ignores, so the key is never committed. The four settings:
+#    use the hosted models, your key, permission to make paid calls, a $1 cap on spending.
 printf '\nOpenRouter API key: '; read -rs KEY; echo
 printf '%s\n' "MEMRECON_MODELS=config/models.openrouter.env" "OPENROUTER_API_KEY=$KEY" \
   "MEMRECON_ALLOW_PAID=1" "MEMRECON_BUDGET_USD=1" > .env
 unset KEY
-grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no key in .env: run step 2 again"
+grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no key: run step 2 again"
 ```
 
 (Or by hand: `cp .env.example .env`, then in `.env` uncomment the `MEMRECON_MODELS`, `OPENROUTER_API_KEY`, `MEMRECON_ALLOW_PAID` and `MEMRECON_BUDGET_USD` lines, fill in your key, and change the budget to `1`.)
 
 ```bash
 # 3. The local embedding server (the model is about 150 MB)
-export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
-uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-scripts/serve.sh embed     # waits until the server is ready and prints ✔ (usually under a minute; gives up after 10)
+#    (Skip the export if you built llama.cpp as in Setup, option A.)
+export LLAMA_SERVER="$(which llama-server)"
+uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF \
+  nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
+#    This waits until the server is ready, then prints ✔ (usually under a minute;
+#    it gives up after 10).
+scripts/serve.sh embed
 ```
 
 ```bash
