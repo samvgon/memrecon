@@ -10,7 +10,8 @@ command; it makes two small paid calls, so MEMRECON_ALLOW_PAID=1 must be set.
 Checks that each model answers, that thinking is off (the client refuses
 reasoning text), and that the raw call is saved under results/raw_calls/.
 Calls are cached, so a second run answers from disk; pass --fresh to call
-the models again.
+the models again. Prints one line per model; --verbose adds the token counts,
+how the answer ended and where the raw call is saved.
 """
 
 import sys
@@ -23,21 +24,26 @@ QUESTIONS = {
 }
 
 
+GREEN, RED, OFF = "\033[1;32m", "\033[1;31m", "\033[0m"
+
+
 def main() -> int:
     fresh = "--fresh" in sys.argv
+    verbose = "--verbose" in sys.argv
     failed = False
     for role, question in QUESTIONS.items():
         c = client(role)
         try:
             r = c.chat([{"role": "user", "content": question}], max_tokens=50, use_cache=not fresh)
         except ModelCallError as e:
-            print(f"{role}: FAILED: {e}")
+            print(f"{RED}✘ {role}{OFF}: {e}")
             failed = True
             continue
         source = "cache" if r.cached else r.served_by
-        print(f"{role} ({c.ep.model}, from {source}): {r.content!r}")
-        print(f"  tokens: {r.usage}  finish: {r.finish_reason}")
-        print(f"  raw: {r.raw_path}")
+        print(f"{GREEN}✔ {role}{OFF} answers ({c.ep.model}, from {source}): {r.content!r}")
+        if verbose:
+            print(f"  tokens: {r.usage}  finish: {r.finish_reason}")
+            print(f"  raw: {r.raw_path}")
     return 1 if failed else 0
 
 
