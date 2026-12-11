@@ -99,6 +99,11 @@ uv run python scripts/check_models.py
 uv run python scripts/run_stage1.py --pilot 40
 ```
 
+```bash
+# 5. When you are done: stop the embedding server (it keeps running in the background otherwise)
+scripts/serve.sh stop embed
+```
+
 On a laptop it takes about 3 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 21 turns triggered recall and 15 memories were rewritten. Discard wrote none of the rewrites back; replace wrote 4 over their memories; keep stored 5 beside their originals, so it ended with 44 live memories against 42. Over a whole persona's history, that difference grows into the results in the report.
 
 To go further, the same setup runs the three development personas' whole histories (about 465 sessions):
