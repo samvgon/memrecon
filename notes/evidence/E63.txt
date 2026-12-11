@@ -1,0 +1,43 @@
+# Evidence E63
+script:       scripts/explore/E63_stage1_fama_by_type.py
+run at:       2026-12-11T09:05:42-08:00
+memrecon:     c1746c5 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed; answers from results/stage1/c75993a3ed/answers (as E54)
+  105 questions: remembering 35, reasoning 35, recommending 35
+
+1. BY TYPE: FAMA, MPA, FAA (x100, mean over questions; unanswered count 0 FAMA, as E54)
+  remembering (n=35)
+    note_discard  FAMA  67.7   MPA  70.2   FAA  94.0
+    note_replace  FAMA  63.5   MPA  64.0   FAA  95.7
+    note_keep     FAMA  69.6   MPA  69.8   FAA  99.3
+    log_none      FAMA  60.3   MPA  75.9   FAA  57.4
+    full_history  FAMA  26.7   MPA  27.2   FAA  98.3
+  reasoning (n=35)
+    note_discard  FAMA  50.5   MPA  50.5   FAA   nan
+    note_replace  FAMA  19.0   MPA  19.0   FAA   nan
+    note_keep     FAMA  41.9   MPA  43.1   FAA   nan
+    log_none      FAMA  51.4   MPA  51.4   FAA   nan
+    full_history  FAMA   4.8   MPA   4.8   FAA   nan
+  recommending (n=35)
+    note_discard  FAMA  76.9   MPA  81.7   FAA  90.5
+    note_replace  FAMA  84.6   MPA  86.6   FAA  96.7
+    note_keep     FAMA  86.0   MPA  87.9   FAA  96.7
+    log_none      FAMA  81.7   MPA  86.2   FAA  91.4
+    full_history  FAMA  53.9   MPA  72.3   FAA  53.3
+
+2. PAIRED AGAINST DISCARD WITHIN EACH TYPE (condition minus discard, FAMA points)
+  remembering  note_replace    -4.1  95% interval [-9.4, +2.5]  higher on 10, lower on 13  sign test p = 0.678  Holm 1
+  remembering  note_keep       +1.9  95% interval [-6.5, +9.7]  higher on 13, lower on 10  sign test p = 0.678  Holm 1
+  remembering  log_none        -7.4  95% interval [-14.2, -0.8]  higher on 10, lower on 18  sign test p = 0.185  Holm 1
+  remembering  full_history   -41.0  95% interval [-50.8, -31.7]  higher on  3, lower on 29  sign test p = 2.56e-06  Holm 3.07e-05
+  reasoning    note_replace   -31.4  95% interval [-47.6, -19.0]  higher on  1, lower on 13  sign test p = 0.00183  Holm 0.0165
+  reasoning    note_keep       -8.6  95% interval [-21.9, +4.8]  higher on  3, lower on  7  sign test p = 0.344  Holm 1
+  reasoning    log_none        +1.0  95% interval [-18.1, +16.2]  higher on  5, lower on  6  sign test p = 1  Holm 1
+  reasoning    full_history   -45.7  95% interval [-61.9, -31.4]  higher on  0, lower on 19  sign test p = 3.81e-06  Holm 4.2e-05
+  recommending note_replace    +7.6  95% interval [+0.5, +14.5]  higher on 10, lower on  2  sign test p = 0.0386  Holm 0.309
+  recommending note_keep       +9.1  95% interval [+2.7, +15.6]  higher on  9, lower on  2  sign test p = 0.0654  Holm 0.458
+  recommending log_none        +4.7  95% interval [+0.0, +8.9]  higher on  7, lower on  5  sign test p = 0.774  Holm 1
+  recommending full_history   -23.0  95% interval [-32.5, -13.9]  higher on  5, lower on 23  sign test p = 0.000912  Holm 0.00912
