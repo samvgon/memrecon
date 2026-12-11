@@ -123,7 +123,7 @@ scripts/serve.sh stop embed 2>/dev/null
 cd .. && rm -rf memrecon
 rm -f ~/models/nomic-embed-text-v1.5.Q8_0.gguf ~/logs/embed.log
 rm -rf ~/models/.cache/huggingface
-rmdir ~/models ~/logs 2>/dev/null
+rmdir ~/models/.cache ~/models ~/logs 2>/dev/null
 ```
 
 Optionally, also remove any tools you installed only for this (`brew uninstall llama.cpp tmux`, and `uv` or `git` if step 0 installed them) and uv's download cache (`uv cache clean`). If you made an OpenRouter key just for this, you can delete it on openrouter.ai.
