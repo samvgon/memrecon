@@ -104,6 +104,23 @@ uv run python scripts/run_stage1.py --pilot 40
 scripts/serve.sh stop embed
 ```
 
+<details>
+<summary>Removing everything the quick start added</summary>
+
+From inside the `memrecon` folder:
+
+```bash
+scripts/serve.sh stop embed 2>/dev/null     # if it is still running
+cd .. && rm -rf memrecon                    # the code, data, results, and .env with your key
+rm -f ~/models/nomic-embed-text-v1.5.Q8_0.gguf ~/logs/embed.log
+rm -rf ~/models/.cache/huggingface          # the download's own bookkeeping
+rmdir ~/models ~/logs 2>/dev/null           # removes these folders only if they are now empty
+```
+
+Optionally, any tools you installed only for this (`brew uninstall llama.cpp tmux`, and `uv` or `git` if step 0 installed them), and uv's download cache (`uv cache clean`). If you made an OpenRouter key just for this, you can delete it on openrouter.ai.
+
+</details>
+
 On a laptop it takes about 3 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 21 turns triggered recall and 15 memories were rewritten. Discard wrote none of the rewrites back; replace wrote 4 over their memories; keep stored 5 beside their originals, so it ended with 44 live memories against 42. Over a whole persona's history, that difference grows into the results in the report.
 
 To go further, the same setup runs the three development personas' whole histories (about 465 sessions):
