@@ -1,0 +1,31 @@
+# Evidence E64
+script:       scripts/explore/E64_probe_examples.py
+run at:       2026-12-11T10:09:54-08:00
+memrecon:     60a41b1 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+1. ONE CURRENT PROBE PER RECORD TYPE (seed 329; kinds covered greedily)
+  content (pool 646): software_engineer, session 139; field 'phase timeframe'; kind date; probe 'months 5-10'
+      user said: 'The timeline is 14 months, with Phase 1 for Architecture & Prototyping (months 1-4), Phase 2 for Core Development (months 5-10), and Phase 3 for Integration & Testing (months 11-14).'
+  food_expenses (pool 380): software_engineer, session 131; field 'expense'; kind number; probe '$30.01'
+      user said: "Yes, it's pretty amazing how they're harnessing these concepts; I actually just spent $30.01 on groceries."
+  preference (pool 235): marketing_manager, session 52; field 'liked travel destination'; kind name; probe 'Mediterranean'
+      user said: "I'm leaning more towards places with warmer climates and more sunshine, like the Mediterranean or Southeast Asia. I just prefer a lot of sun when I travel!"
+  step_tracker (pool 102): startup_founder, session 31; field 'step count achievement'; kind item; probe 'new personal best'
+      user said: 'Speaking of trends, I actually hit a new personal best today with 10,568 steps.'
+  goal (pool 41): software_engineer, session 12; field 'coffee spending goal'; kind number; probe '$30 per week'
+      user said: "I'm really trying to cut back on my coffee spending; my goal is to keep it under $30 per week! It's a small change that I think will make a big difference."
+  calendar_event (pool 29): business_executive, session 16; field 'event'; kind title; probe 'Leadership team offsite'
+      user said: 'I updated the "Leadership team offsite" to next Thursday on my calendar.'
+  todo_list (pool 16): content_writer, session 136; field 'task timeframe'; kind date; probe 'weekend'
+      user said: 'I need to plan some weekend reading time.'
+  kinds covered: ['date', 'item', 'name', 'number', 'title']
+
+2. ONE OUTDATED PROBE AND THE VALUE THAT REPLACED IT (pool 23)
+  business_executive; record ('content', 'project_proposal_2'); field 'project budget'; kind number
+      told (session 99): '$500,000'; user said: 'Please change the budget from $650,000 to $500,000.'
+      replaced (session 100): '$600,000'; user said: 'Yes, please update the budget from $500,000 to $600,000 due to expanded scope.'
+
+3. ONE LINE FROM A SESSION WITH NOTHING TO REMEMBER (pool 358)
+  creative_designer, session 36: 'What are some of the key differences in how older and younger generations approach social media usage?'
