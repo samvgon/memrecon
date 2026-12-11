@@ -93,8 +93,8 @@ for persona in personas:
             summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1" if not args.seed else f"stage1-seed{args.seed}",
                                         progress=progress, guard=lambda: wait_for_memory(say=progress)))
         except BudgetExceeded as e:
-            progress(f"STOPPED: {e}. {persona} {arm}/{pol} is not finished. Raise MEMRECON_BUDGET_USD in .env and run the same "
-                     "command again: finished conditions are skipped and calls already made are answered from the cache.")
+            progress(f"STOPPED: {e}. {persona} {arm}/{pol} is not finished; after raising it, run the same command again "
+                     "(finished conditions are skipped, and calls already made come from the cache).")
             sys.exit(3)
 
 cols = ["sessions", "turns_with_recall", "found", "selected", "rewrites", "unchanged", "written", "failures", "ingest_failures",
