@@ -84,7 +84,7 @@ grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no 
 # 3. The local embedding server (the model is about 150 MB)
 export LLAMA_SERVER="$(which llama-server)"   # skip if you built llama.cpp as in Setup, option A
 uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-scripts/serve.sh embed     # waits until the server is ready, then prints ✔ (a few seconds to a minute)
+scripts/serve.sh embed     # waits until the server is ready and prints ✔ (usually under a minute; gives up after 10)
 ```
 
 ```bash
