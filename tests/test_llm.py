@@ -544,3 +544,12 @@ def test_meta_goes_into_the_ledger_not_the_cache_key(server, make_client):
     b = client.chat(MSG, meta={"memory_tokens": 999})
     assert a.key == b.key and b.cached
     assert read_ledger(client.raw_dir)[0]["meta"] == {"memory_tokens": 412, "persona": "creative_designer"}
+
+
+def test_models_file_reads_dotenv_first(monkeypatch):
+    """A run's config records endpoint('agent').model before any client exists, so models_file must read .env itself."""
+    import memrecon.llm as llm
+    monkeypatch.delenv("MEMRECON_MODELS", raising=False)
+    monkeypatch.setattr(llm, "load_dotenv", lambda *a, **k: os.environ.setdefault("MEMRECON_MODELS", "config/models.openrouter.env"))
+    assert llm.models_file() == llm.REPO_ROOT / "config" / "models.openrouter.env"
+    assert llm.endpoint("agent").model == "qwen/qwen3.6-35b-a3b"

@@ -152,7 +152,11 @@ def load_dotenv(path: str | Path = REPO_ROOT / ".env") -> None:
 
 
 def models_file() -> Path:
-    """The models file in use: MEMRECON_MODELS (relative to the repo root, or absolute), else config/models.env."""
+    """The models file in use: MEMRECON_MODELS (relative to the repo root, or absolute), else config/models.env.
+
+    Reads .env first, so the answer is the same whether or not a client has been made yet (a run's config,
+    which records the agent's model, is built before its client is; D67)."""
+    load_dotenv()
     chosen = os.environ.get("MEMRECON_MODELS")
     if not chosen:
         return DEFAULT_MODELS
