@@ -1,0 +1,116 @@
+# Evidence E61
+script:       scripts/explore/E61_stage1_breakdowns.py
+run at:       2026-12-11T08:52:56-08:00
+memrecon:     31e8d89 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed; 1449 probes from E53_c75993a3ed_probes.jsonl
+probes matched to the answer key: 1449 of 1449 (must be all)
+record types: content 646, food_expenses 380, preference 235, step_tracker 102, goal 41, calendar_event 29, todo_list 16
+check against E53 (all probes): note/discard  86.7%, note/replace  75.6%, note/keep  86.5%, log/none  95.7%
+
+1. BY RECORD GROUP
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  activity                1173     88.6%    74.9%    88.4%    98.6%               40.7%  46.0%
+  preference               235     75.3%    76.6%    74.9%    80.4%                9.4%   8.5%
+  goal                      41    100.0%    92.7%   100.0%   100.0%               29.3%  29.3%
+  vs discard (groups of 30+; Holm over the 6 tests in this breakdown):
+    activity               replace  -13.7 points  only discard  192, only replace   31  p = 1.51e-29  Holm 9.07e-29
+    activity               keep      -0.2 points  only discard   47, only keep   45  p = 0.917  Holm 1
+    preference             replace   +1.3 points  only discard    5, only replace    8  p = 0.581  Holm 1
+    preference             keep      -0.4 points  only discard    4, only keep    3  p = 1  Holm 1
+    goal                   replace   -7.3 points  only discard    3, only replace    0  p = 0.25  Holm 1
+    goal                   keep      +0.0 points  only discard    0, only keep    0  p = 1  Holm 1
+
+2. BY RECORD TYPE
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  content                  646     81.1%    65.0%    81.7%    98.6%               43.8%  46.0%
+  food_expenses            380     97.6%    84.7%    97.1%    98.9%               43.4%  54.2%
+  preference               235     75.3%    76.6%    74.9%    80.4%                9.4%   8.5%
+  step_tracker             102     98.0%    90.2%    98.0%    98.0%               26.5%  31.4%
+  goal                      41    100.0%    92.7%   100.0%   100.0%               29.3%  29.3%
+  calendar_event            29     96.6%    96.6%    82.8%    96.6%                0.0%   3.4%
+  todo_list                 16    100.0%   100.0%   100.0%   100.0%               12.5%  18.8%
+  vs discard (groups of 30+; Holm over the 10 tests in this breakdown):
+    content                replace  -16.1 points  only discard  133, only replace   29  p = 4.07e-17  Holm 4.07e-16
+    content                keep      +0.6 points  only discard   36, only keep   40  p = 0.731  Holm 1
+    food_expenses          replace  -12.9 points  only discard   51, only replace    2  p = 3.18e-13  Holm 2.86e-12
+    food_expenses          keep      -0.5 points  only discard    7, only keep    5  p = 0.774  Holm 1
+    preference             replace   +1.3 points  only discard    5, only replace    8  p = 0.581  Holm 1
+    preference             keep      -0.4 points  only discard    4, only keep    3  p = 1  Holm 1
+    step_tracker           replace   -7.8 points  only discard    8, only replace    0  p = 0.00781  Holm 0.0625
+    step_tracker           keep      +0.0 points  only discard    0, only keep    0  p = 1  Holm 1
+    goal                   replace   -7.3 points  only discard    3, only replace    0  p = 0.25  Holm 1
+    goal                   keep      +0.0 points  only discard    0, only keep    0  p = 1  Holm 1
+
+3. BY PROBE KIND
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  number                   302     94.0%    80.8%    93.7%    98.0%               36.4%  38.1%
+  date                     242     91.7%    79.8%    88.4%    99.2%               32.6%  38.4%
+  name                     181     86.7%    80.1%    91.7%    97.2%               26.5%  27.6%
+  title                     68     89.7%    75.0%    91.2%    98.5%               45.6%  48.5%
+  item                     656     81.2%    70.6%    80.6%    92.7%               37.0%  42.7%
+  vs discard (groups of 30+; Holm over the 10 tests in this breakdown):
+    number                 replace  -13.2 points  only discard   44, only replace    4  p = 1.51e-09  Holm 1.36e-08
+    number                 keep      -0.3 points  only discard    5, only keep    4  p = 1  Holm 1
+    date                   replace  -12.0 points  only discard   32, only replace    3  p = 4.18e-07  Holm 3.34e-06
+    date                   keep      -3.3 points  only discard   10, only keep    2  p = 0.0386  Holm 0.193
+    name                   replace   -6.6 points  only discard   21, only replace    9  p = 0.0428  Holm 0.193
+    name                   keep      +5.0 points  only discard    0, only keep    9  p = 0.00391  Holm 0.0234
+    title                  replace  -14.7 points  only discard   10, only replace    0  p = 0.00195  Holm 0.0137
+    title                  keep      +1.5 points  only discard    1, only keep    2  p = 1  Holm 1
+    item                   replace  -10.7 points  only discard   93, only replace   23  p = 3.6e-11  Holm 3.6e-10
+    item                   keep      -0.6 points  only discard   35, only keep   31  p = 0.712  Holm 1
+
+4. BY PERSONA
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  academic_researcher      190     87.9%    70.0%    86.3%    95.3%               35.8%  35.8%
+  business_executive       233     83.7%    82.4%    89.3%    94.8%               39.9%  45.9%
+  content_writer           185     92.4%    81.1%    89.2%    94.6%               33.5%  40.0%
+  creative_designer        175     78.9%    70.3%    80.0%    99.4%               49.1%  41.1%
+  marketing_manager        239     89.1%    81.2%    88.7%    94.6%               24.3%  30.5%
+  software_engineer        199     89.9%    74.9%    88.9%    98.5%               28.1%  33.2%
+  startup_founder          228     85.1%    68.0%    82.5%    93.9%               38.6%  48.7%
+  vs discard (groups of 30+; Holm over the 14 tests in this breakdown):
+    academic_researcher    replace  -17.9 points  only discard   37, only replace    3  p = 1.95e-08  Holm 2.53e-07
+    academic_researcher    keep      -1.6 points  only discard    6, only keep    3  p = 0.508  Holm 1
+    business_executive     replace   -1.3 points  only discard   21, only replace   18  p = 0.749  Holm 1
+    business_executive     keep      +5.6 points  only discard    3, only keep   16  p = 0.00443  Holm 0.0398
+    content_writer         replace  -11.4 points  only discard   22, only replace    1  p = 5.72e-06  Holm 5.72e-05
+    content_writer         keep      -3.2 points  only discard   13, only keep    7  p = 0.263  Holm 1
+    creative_designer      replace   -8.6 points  only discard   24, only replace    9  p = 0.0135  Holm 0.108
+    creative_designer      keep      +1.1 points  only discard    2, only keep    4  p = 0.688  Holm 1
+    marketing_manager      replace   -7.9 points  only discard   19, only replace    0  p = 3.81e-06  Holm 4.2e-05
+    marketing_manager      keep      -0.4 points  only discard    1, only keep    0  p = 1  Holm 1
+    software_engineer      replace  -15.1 points  only discard   30, only replace    0  p = 1.86e-09  Holm 2.61e-08
+    software_engineer      keep      -1.0 points  only discard    6, only keep    4  p = 0.754  Holm 1
+    startup_founder        replace  -17.1 points  only discard   47, only replace    8  p = 8.07e-08  Holm 9.68e-07
+    startup_founder        keep      -2.6 points  only discard   20, only keep   14  p = 0.392  Holm 1
+
+5. BY WHETHER THE RECORD WAS UPDATED OR PARTLY DELETED AFTER THE PROBE WAS TOLD
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  not changed later        882     88.3%    82.3%    90.0%    94.7%               26.2%  32.4%
+  changed later            526     83.1%    63.1%    79.7%    97.1%               51.0%  51.9%
+  no log record             41    100.0%    92.7%   100.0%   100.0%               29.3%  29.3%
+  vs discard (groups of 30+; Holm over the 6 tests in this breakdown):
+    not changed later      replace   -6.0 points  only discard   67, only replace   14  p = 1.89e-09  Holm 9.45e-09
+    not changed later      keep      +1.7 points  only discard   12, only keep   27  p = 0.0237  Holm 0.0948
+    changed later          replace  -20.0 points  only discard  130, only replace   25  p = 2.58e-18  Holm 1.55e-17
+    changed later          keep      -3.4 points  only discard   39, only keep   21  p = 0.0273  Holm 0.0948
+    no log record          replace   -7.3 points  only discard    3, only replace    0  p = 0.25  Holm 0.5
+    no log record          keep      +0.0 points  only discard    0, only keep    0  p = 1  Holm 1
+
+6. BY WHEN IN THE WEEK THE PROBE WAS TOLD
+  group                      n   discard  replace     keep      log   rewritten: replace  keep
+  first third              571     80.2%    72.0%    82.8%    95.8%               40.8%  41.3%
+  middle third             531     88.9%    68.9%    85.5%    95.7%               42.0%  48.0%
+  last third               347     94.2%    91.9%    94.2%    95.7%               15.9%  23.1%
+  vs discard (groups of 30+; Holm over the 6 tests in this breakdown):
+    first third            replace   -8.2 points  only discard   77, only replace   30  p = 6.28e-06  Holm 3.14e-05
+    first third            keep      +2.6 points  only discard   16, only keep   31  p = 0.04  Holm 0.116
+    middle third           replace  -20.0 points  only discard  113, only replace    7  p = 9.53e-26  Holm 5.72e-25
+    middle third           keep      -3.4 points  only discard   30, only keep   12  p = 0.00792  Holm 0.0317
+    last third             replace   -2.3 points  only discard   10, only replace    2  p = 0.0386  Holm 0.116
+    last third             keep      +0.0 points  only discard    5, only keep    5  p = 1  Holm 1
+
