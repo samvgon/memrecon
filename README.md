@@ -35,23 +35,28 @@ Runs the whole system end to end on a few sessions: the first 40 sessions of one
 
 To run with the project's own local models instead (requires a machine with well over 48 GB of GPU-usable memory), follow [Setup](#setup), option A (which starts all three servers), then do steps 1 and 4 below. To reproduce the full experiments, see [Reproducing Stage 1](#reproducing-stage-1-the-final-reports-results).
 
+The code blocks contain only commands, so each can be pasted whole into a terminal (bash or zsh).
+
+**Step 0. The tools:** git, uv, tmux, and `llama-server` (part of llama.cpp). This shows which you already have:
+
 ```bash
-# 0. The tools: git, uv, tmux, and llama-server (from llama.cpp).
-#    Which do you already have?
 for t in git uv tmux llama-server; do
   command -v "$t" >/dev/null && echo "ok       $t" || echo "missing  $t"
 done
+```
 
-#    On macOS, install the missing ones with Homebrew:
+On macOS, this installs the missing ones with Homebrew (skipping any you have):
+
+```bash
 for t in git uv tmux; do
   command -v "$t" >/dev/null || brew install "$t"
 done
 command -v llama-server >/dev/null || brew install llama.cpp
+```
 
-#    On Linux: git and tmux from your package manager, uv from https://docs.astral.sh/uv/,
-#    and llama.cpp built as in Setup, option A, step 1.
+On Linux, install git and tmux with your package manager, uv from <https://docs.astral.sh/uv/>, and build llama.cpp as in [Setup](#a-local-models-how-all-of-the-projects-own-runs-are-done), option A, step 1. Then check; this should print a green "✔ OK: all four tools found":
 
-#    Then check: this should print a green "✔ OK: all four tools found".
+```bash
 missing=0
 for t in git uv tmux llama-server; do
   command -v "$t" >/dev/null || {
@@ -61,18 +66,18 @@ done
 [ "$missing" -eq 0 ] && printf '\n\033[1;32m✔ OK: all four tools found\033[0m\n\n'
 ```
 
+**Step 1. The code and the data:**
+
 ```bash
-# 1. The code and the data
 git clone https://github.com/samvgon/memrecon.git
 cd memrecon
 uv sync
 scripts/download_data.sh
 ```
 
+**Step 2. The hosted models.** This asks for your OpenRouter key (nothing shows as you paste it) and writes `.env`, which git ignores, so the key is never committed. It sets four things: use the hosted models, your key, permission to make paid calls, and a $1 cap on spending.
+
 ```bash
-# 2. Hosted models. This asks for your OpenRouter key (nothing shows as you paste it)
-#    and writes .env, which git ignores, so the key is never committed. The four settings:
-#    use the hosted models, your key, permission to make paid calls, a $1 cap on spending.
 printf '\nOpenRouter API key: '; read -rs KEY; echo
 printf '%s\n' "MEMRECON_MODELS=config/models.openrouter.env" "OPENROUTER_API_KEY=$KEY" \
   "MEMRECON_ALLOW_PAID=1" "MEMRECON_BUDGET_USD=1" > .env
@@ -82,54 +87,54 @@ grep -q '^OPENROUTER_API_KEY=.' .env && echo "✔ .env written" || echo "✘ no 
 
 (Or by hand: `cp .env.example .env`, then in `.env` uncomment the `MEMRECON_MODELS`, `OPENROUTER_API_KEY`, `MEMRECON_ALLOW_PAID` and `MEMRECON_BUDGET_USD` lines, fill in your key, and change the budget to `1`.)
 
+**Step 3. The local embedding server** (the model is about 150 MB). The last command waits until the server is ready and prints ✔, usually within a minute; it gives up after 10. If you built llama.cpp as in Setup, option A, leave out the first line.
+
 ```bash
-# 3. The local embedding server (the model is about 150 MB)
-#    (Skip the export if you built llama.cpp as in Setup, option A.)
 export LLAMA_SERVER="$(which llama-server)"
 uvx --from huggingface_hub hf download nomic-ai/nomic-embed-text-v1.5-GGUF \
   nomic-embed-text-v1.5.Q8_0.gguf --local-dir ~/models
-#    This waits until the server is ready, then prints ✔ (usually under a minute;
-#    it gives up after 10).
 scripts/serve.sh embed
 ```
 
+**Step 4. Run it.** The first command checks that both models answer (two small paid calls); the second runs the pilot.
+
 ```bash
-# 4. Check that the models answer (two small paid calls), then run the pilot
 uv run python scripts/check_models.py
 uv run python scripts/run_stage1.py --pilot 40
 ```
 
+On a laptop it takes about 3 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 21 turns triggered recall and 15 memories were rewritten. Discard wrote none of the rewrites back; replace wrote 4 over their memories; keep stored 5 beside their originals, so it ended with 44 live memories against 42. Over a whole persona's history, that difference grows into the results in the report.
+
+Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Answers from the hosted models are close to, but not identical with, those from the project's local models; [option B](#b-hosted-models-openrouter) explains why.
+
+**Step 5. When you are done,** stop the embedding server, which otherwise keeps running in the background:
+
 ```bash
-# 5. When you are done: stop the embedding server (it keeps running in the background otherwise)
 scripts/serve.sh stop embed
 ```
 
 <details>
 <summary>Removing everything the quick start added</summary>
 
-From inside the `memrecon` folder:
+From inside the `memrecon` folder, this stops the server if it is still running; deletes the folder (the code, data, results, and `.env` with your key); deletes the embedding model, the download's bookkeeping and the server's log; and removes `~/models` and `~/logs` if they are now empty.
 
 ```bash
-scripts/serve.sh stop embed 2>/dev/null     # if it is still running
-cd .. && rm -rf memrecon                    # the code, data, results, and .env with your key
+scripts/serve.sh stop embed 2>/dev/null
+cd .. && rm -rf memrecon
 rm -f ~/models/nomic-embed-text-v1.5.Q8_0.gguf ~/logs/embed.log
-rm -rf ~/models/.cache/huggingface          # the download's own bookkeeping
-rmdir ~/models ~/logs 2>/dev/null           # removes these folders only if they are now empty
+rm -rf ~/models/.cache/huggingface
+rmdir ~/models ~/logs 2>/dev/null
 ```
 
-Optionally, any tools you installed only for this (`brew uninstall llama.cpp tmux`, and `uv` or `git` if step 0 installed them), and uv's download cache (`uv cache clean`). If you made an OpenRouter key just for this, you can delete it on openrouter.ai.
+Optionally, also remove any tools you installed only for this (`brew uninstall llama.cpp tmux`, and `uv` or `git` if step 0 installed them) and uv's download cache (`uv cache clean`). If you made an OpenRouter key just for this, you can delete it on openrouter.ai.
 
 </details>
 
-On a laptop it takes about 3 minutes and costs about 3 cents (`uv run python -m memrecon.llm` shows the spend). It ends by printing a table with one row per condition: how many user turns triggered recall, how many memories were found, selected and rewritten, how many rewrites came back identical to the memory (`unchanged`), how many were written back to memory (none under discard), and how many memories are live at the end. In our test run, 21 turns triggered recall and 15 memories were rewritten. Discard wrote none of the rewrites back; replace wrote 4 over their memories; keep stored 5 beside their originals, so it ended with 44 live memories against 42. Over a whole persona's history, that difference grows into the results in the report.
-
-To go further, the same setup runs the three development personas' whole histories (about 465 sessions):
+**To go further,** the same setup runs the three development personas' whole histories (about 465 sessions). We have not timed this with the hosted models. Scaled from the 40-session run, expect roughly an hour and about $1; later sessions recall far more often than the first 40, so raise the cap first (`MEMRECON_BUDGET_USD=3` in `.env`). If the cap is reached, the run stops; raise it and run the same command again to continue.
 
 ```bash
 uv run python scripts/run_stage1.py --pilot 1000 --personas financial_analyst management_consultant sales_manager
 ```
-
-We have not timed this with the hosted models. Scaled from the 40-session run, expect roughly an hour and about $1; later sessions recall far more often than the first 40, so raise the cap first (`MEMRECON_BUDGET_USD=3` in `.env`). If the cap is reached, the run stops cleanly; raise it and run the same command again to continue. Everything is saved under `results/stage1/<config>/<persona>/<arm>/<policy>/run_1/`: the memory store after every session (`snapshots/`), every memory operation in order (`events.jsonl`), and each session's record (`sessions/`). A pilot only runs on development personas and gets its own config id, so it never mixes with the test run. Answers from the hosted models are close to, but not identical with, those from the project's local models; [option B](#b-hosted-models-openrouter) explains why.
 
 ## What's in the repo
 
@@ -176,6 +181,8 @@ We have not timed this with the hosted models. Scaled from the 40-session run, e
 | `data/`, `results/` | Datasets and run outputs. Not in git. |
 
 ## Setup
+
+The commands from here on carry `#` comments. Bash ignores them, and so does zsh once comments are turned on: macOS's plain zsh needs `setopt interactivecomments` first (many zsh setups already have it), or copy each command without its comment.
 
 Needs [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python (3.14) itself.
 
