@@ -66,10 +66,10 @@ done
 [ "$missing" -eq 0 ] && printf '\n\033[1;32m✔ OK: all four tools found\033[0m\n\n'
 ```
 
-**Step 1. The code and the data:**
+**Step 1. The code and the data.** This gets the version the final report describes (the `final-report` tag); git's note about a "detached HEAD" is expected.
 
 ```bash
-git clone https://github.com/samvgon/memrecon.git
+git clone --branch final-report https://github.com/samvgon/memrecon.git
 cd memrecon
 uv sync
 scripts/download_data.sh
@@ -188,7 +188,7 @@ The commands from here on carry `#` comments. Bash ignores them, and so does zsh
 Needs [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python (3.14) itself.
 
 ```bash
-git clone https://github.com/samvgon/memrecon.git
+git clone --branch final-report https://github.com/samvgon/memrecon.git
 cd memrecon
 uv sync                        # installs the package and the test tools
 scripts/download_data.sh       # Memora into data/memora, pinned to commit a6493188
@@ -345,7 +345,7 @@ The samples and hand labels used by steps 4 and 5 are committed in `notes/labels
 
 ## Reproducing Stage 1 (the final report's results)
 
-**Without rerunning anything.** The saved results behind the report are attached to the `final-report` release (about [SIZE], download once). From the root of the repository, after `uv sync` and `scripts/download_data.sh`, this recomputes every reported number for both stages in under a minute, with no model calls:
+**Without rerunning anything.** The saved results behind the report are attached to the `final-report` release (about 82 MB). From the root of the repository, after `uv sync` and `scripts/download_data.sh`, this recomputes every reported number for both stages in under a minute, with no model calls:
 
 ```bash
 curl -L -O https://github.com/samvgon/memrecon/releases/download/final-report/memrecon-results-final-report.tar.gz
