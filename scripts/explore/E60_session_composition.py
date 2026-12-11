@@ -3,7 +3,8 @@
 Question: on the 7 test personas, how many sessions of each type and operation are there; how many answer-key rows
 does a session contribute (by the session's operation, by status, by kind); how many details are told, changed,
 finished or dropped over the week; and how many of the probes E53 grades (code-graded details true at the end) does
-each session introduce, and when in the week?
+each session introduce, and when in the week? Per probe: how many update and delete sessions does its record have,
+over the week and after the probe was told, and how many earlier values did its own field have?
 Method: reads Memora's sessions (as E01) and the frozen answer key, results/probes/key_*.jsonl and key_split_*.jsonl
 (scripts/build_answer_key.py), loaded and filtered exactly as E53 section 0 (records of sessions whose extraction
 failed are left out), so section 5's total must equal E53's 1,449 probes. Records (assumption A10, common.record_key)
@@ -160,3 +161,29 @@ if __name__ == "__main__":
     print("  updates per updated record: " + ", ".join(
         f"{u}: {v}" for u, v in sorted(Counter(ops[k]['update'] for k in ops if ops[k]['update']).items())))
     print("  by record type: " + ", ".join(f"{t} {v}" for t, v in Counter(k[1][0] for k in ops).most_common()))
+    print()
+
+    # -- 7 -------------------------------------------------------------------------------------------
+    print("7. PER PROBE: changes to the probe's record (Memora's log) and to the probe's own field (answer key)")
+    sess_ops = defaultdict(list)  # (persona, record) -> [(session_id, operation)]
+    for p, s in all_sessions:
+        k = record_key(s)
+        if k is not None and s.get("operation"):
+            sess_ops[(p, k)].append((s["session_id"], s["operation"]))
+    found = [(p, q) for p, q in probes if (p, tuple(q["record"])) in sess_ops]
+    print(f"  probes whose record is in Memora's log: {len(found)} of {len(probes)} (the rest are not counted below)")
+    for label, after in (("whole week", False), ("after the probe was told", True)):
+        for op in ("update", "delete"):
+            xs = [sum(1 for sid, o in sess_ops[(p, tuple(q["record"]))] if o == op and (not after or sid > q["from_session"]))
+                  for p, q in found]
+            print(f"  {op:6} sessions on the probe's record, {label:24}: {dist(xs)}")
+    xs = [sum(1 for sid, o in sess_ops[(p, tuple(q["record"]))] if o in ("update", "delete") and sid > q["from_session"]) for p, q in found]
+    print("  update or delete sessions on the record after the probe was told (5 = 5 or more): "
+          + ", ".join(f"{k}: {v}" for k, v in sorted(Counter(min(x, 5) for x in xs).items())))
+    # the probe's own field: earlier values of the same record and field that closed before or when this one started
+    earlier = []
+    for p, q in probes:
+        earlier.append(sum(1 for e in entries_of[p] if e["record"] == q["record"] and e["field"] == q["field"] and e is not q
+                           and e["state"] == "true" and e["until_session"] is not None and e["until_session"] <= q["from_session"]))
+    print(f"  probes that are an updated value (status updated): {sum(1 for _, q in probes if q['status'] == 'updated')}")
+    print(f"  earlier values of the probe's own field, closed by the time it was told: {dist(earlier)}")
