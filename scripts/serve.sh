@@ -97,9 +97,28 @@ esac
 
 [ -x "$LLAMA_SERVER" ] || { echo "llama-server not found at $LLAMA_SERVER" >&2; exit 1; }
 [ -f "$MODEL" ] || { echo "model file not found: $MODEL" >&2; exit 1; }
-if tmux has-session -t "$role" 2>/dev/null; then
-  echo "a tmux session named '$role' already exists; stop it first: scripts/serve.sh stop $role" >&2
+wait_ready() {  # wait until the server answers /health (✔), or stops while loading, or 10 minutes pass
+  printf 'loading'
+  for _ in $(seq 1 300); do   # every 2 s, up to 10 minutes
+    if curl -sf "http://localhost:$PORT/health" >/dev/null 2>&1; then
+      printf '\n\033[1;32m✔ %s is ready (port %s)\033[0m\n' "$role" "$PORT"
+      exit 0
+    fi
+    if ! tmux has-session -t "$role" 2>/dev/null; then
+      printf '\n\033[1;31m✘ %s stopped while loading.\033[0m The end of its log (%s):\n' "$role" "$LOGS/$role.log"
+      tail -n 20 "$LOGS/$role.log"
+      exit 1
+    fi
+    printf '.'
+    sleep 2
+  done
+  printf '\n\033[1;31m✘ %s did not answer within 10 minutes.\033[0m Check scripts/serve.sh status and its log, %s\n' "$role" "$LOGS/$role.log"
   exit 1
+}
+
+if tmux has-session -t "$role" 2>/dev/null; then
+  echo "$role is already running in tmux session '$role' (to restart it: scripts/serve.sh stop $role, then start it again)"
+  wait_ready
 fi
 
 # Warn if the GPU's dedicated memory looks too small for this model file (the
@@ -127,19 +146,4 @@ tmux new-session -d -s "$role" "$(printf '%q ' "${cmd[@]}") 2>&1 | tee -a $(prin
 echo "started $role in tmux session '$role' (port $PORT); log: $LOGS/$role.log"
 
 # Wait until the server answers, so the next command can use it (loading takes from seconds to a few minutes).
-printf 'loading'
-for _ in $(seq 1 300); do   # every 2 s, up to 10 minutes
-  if curl -sf "http://localhost:$PORT/health" >/dev/null 2>&1; then
-    printf '\n\033[1;32m✔ %s is ready (port %s)\033[0m\n' "$role" "$PORT"
-    exit 0
-  fi
-  if ! tmux has-session -t "$role" 2>/dev/null; then
-    printf '\n\033[1;31m✘ %s stopped while loading.\033[0m The end of its log (%s):\n' "$role" "$LOGS/$role.log"
-    tail -n 20 "$LOGS/$role.log"
-    exit 1
-  fi
-  printf '.'
-  sleep 2
-done
-printf '\n\033[1;31m✘ %s did not answer within 10 minutes.\033[0m Check scripts/serve.sh status and its log, %s\n' "$role" "$LOGS/$role.log"
-exit 1
+wait_ready
