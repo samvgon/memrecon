@@ -1,0 +1,65 @@
+# Evidence E62
+script:       scripts/explore/E62_stage1_access.py
+run at:       2026-12-11T08:58:17-08:00
+memrecon:     d992b8b (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Stage 1 run c75993a3ed
+  academic_researcher: 190 probes
+  business_executive: 233 probes
+  content_writer: 185 probes
+  creative_designer: 175 probes
+  marketing_manager: 239 probes
+  software_engineer: 199 probes
+  startup_founder: 228 probes
+probes held when told under discard: 1367 (E53 section 4: 1,367)
+
+0. ACCESS COUNTS PER PROBE (sum over the probe's family at the end)
+  note/discard n=1367  recalled: median 1, max 35;  selected (rewritten): median 1, max 25, none 617 ( 45.1%)
+  note/replace n=1367  recalled: median 1, max 28;  selected (rewritten): median 1, max 21, none 569 ( 41.6%)
+  note/keep    n=1367  recalled: median 1, max 54;  selected (rewritten): median 1, max 26, none 624 ( 45.6%)
+  log/none    n=1387  recalled: median 0, max 0;  selected (rewritten): median 0, max 0, none 1387 (100.0%)
+
+A. BY HOW OFTEN THE MEMORY WAS SELECTED UNDER DISCARD (same probes in every condition)
+  probes held when told in every condition: 1324
+   selected     n   discard  replace     keep      log
+          0   588     91.3%    91.3%    94.2%   100.0%
+          1   332     84.6%    67.2%    84.3%   100.0%
+        2-3   264     95.5%    69.3%    91.3%   100.0%
+        4-7    89    100.0%    77.5%    96.6%   100.0%
+         8+    51    100.0%    90.2%    94.1%   100.0%
+  vs discard (groups of 30+; Holm over 10 tests):
+    selected    0 replace   +0.0 points  only discard   18, only replace   18  p = 1  Holm 1
+    selected    0 keep      +2.9 points  only discard    5, only keep   22  p = 0.00151  Holm 0.0106
+    selected    1 replace  -17.5 points  only discard   67, only replace    9  p = 4.33e-12  Holm 3.9e-11
+    selected    1 keep      -0.3 points  only discard   16, only keep   15  p = 1  Holm 1
+    selected  2-3 replace  -26.1 points  only discard   75, only replace    6  p = 2.91e-16  Holm 2.91e-15
+    selected  2-3 keep      -4.2 points  only discard   17, only keep    6  p = 0.0347  Holm 0.208
+    selected  4-7 replace  -22.5 points  only discard   20, only replace    0  p = 1.91e-06  Holm 1.53e-05
+    selected  4-7 keep      -3.4 points  only discard    3, only keep    0  p = 0.25  Holm 1
+    selected   8+ replace   -9.8 points  only discard    5, only replace    0  p = 0.0625  Holm 0.312
+    selected   8+ keep      -5.9 points  only discard    3, only keep    0  p = 0.25  Holm 1
+
+B. BY EACH CONDITION'S OWN SELECTION COUNT (descriptive: groups differ between conditions)
+  note/discard 0: n=617 held  91.7%; 1: n=337 held  84.6%; 2-3: n=273 held  95.6%; 4-7: n=89 held 100.0%; 8+: n=51 held 100.0%
+  note/replace 0: n=569 held  94.0%; 1: n=354 held  64.1%; 2-3: n=279 held  66.7%; 4-7: n=115 held  80.0%; 8+: n=50 held 100.0%
+  note/keep    0: n=624 held  95.2%; 1: n=323 held  80.2%; 2-3: n=229 held  93.4%; 4-7: n=133 held  92.5%; 8+: n=58 held 100.0%
+
+C. USER CHANGES VS AGENT REWRITES (same probes in every condition)
+  user changed later = the user updated or partly deleted the record after the probe was told (Memora's log);
+  used = the memory was selected, and so rewritten, at least once under discard
+  cell                                   n   discard  replace     keep      log
+  user did not change, never used      408     93.6%    93.1%    97.3%   100.0%
+  user did not change, used            421     95.5%    82.7%    95.2%   100.0%
+  user changed later, never used       180     86.1%    87.2%    87.2%   100.0%
+  user changed later, used             315     86.0%    54.9%    80.6%   100.0%
+  vs discard (cells of 30+; Holm over 8 tests):
+    user did not change, never used    replace   -0.5 points  only discard    9, only replace    7  p = 0.804  Holm 1
+    user did not change, never used    keep      +3.7 points  only discard    1, only keep   16  p = 0.000275  Holm 0.00165
+    user did not change, used          replace  -12.8 points  only discard   56, only replace    2  p = 1.19e-14  Holm 8.32e-14
+    user did not change, used          keep      -0.2 points  only discard    8, only keep    7  p = 1  Holm 1
+    user changed later, never used     replace   +1.1 points  only discard    9, only replace   11  p = 0.824  Holm 1
+    user changed later, never used     keep      +1.1 points  only discard    4, only keep    6  p = 0.754  Holm 1
+    user changed later, used           replace  -31.1 points  only discard  111, only replace   13  p = 1.46e-20  Holm 1.17e-19
+    user changed later, used           keep      -5.4 points  only discard   31, only keep   14  p = 0.0161  Holm 0.0805

@@ -103,6 +103,7 @@ Add to this file whenever a new term, table or column appears.
 | **drift** | How far a memory's content has moved from the latest legitimate state of what the user said. Measured by probes, never counted. |
 | **probe** | One checkable detail of the answer key (a number, date, name, title, list item…) with its expected state at a point in time. |
 | **answer key** | The probe table built from the user's words by the extractor (section 6). |
+| **current / outdated probe** | Terms used in the final report (Dec 10). A probe is current at a given point if it is true then (the answer key's state at that session), and outdated if it was true earlier but has since been replaced or removed. Fidelity is scored on the code-graded probes current at the end of the week (E53's 1,449 on the test personas); those outdated by then (E53 section 6, 302) are scored as stale values. Matches Memora's own wording for FAMA's parts (current facts mentioned, outdated facts avoided). |
 | **primary / secondary probe** | Primary: graded by code (kinds number, date, name, title, item). Secondary: graded by the judge (tasks, preferences, done, no longer) (D45). |
 | **FAMA, MPA, FAA** | Memora's forgetting-aware score: MPA and FAA are the shares of "should mention" and "should not mention" sub-questions answered correctly; FAMA = max(0, MPA − λ(1 − FAA)) (`src/memrecon/fama.py`). |
 | **judge** | The judge model role (a different family from the agent): extracts the answer key and grades what code cannot, checked against Sam's hand labels (D21). |

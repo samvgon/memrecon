@@ -1,0 +1,83 @@
+# Evidence E60
+script:       scripts/explore/E60_session_composition.py
+run at:       2026-12-10T20:20:58-08:00
+memrecon:     370c7a4 (scripts clean)
+Memora data:  a6493188
+exit status:  0
+------------------------------------------------------------
+Test personas (7): academic_researcher, business_executive, content_writer, creative_designer, marketing_manager, software_engineer, startup_founder
+
+1. SESSIONS BY TYPE AND OPERATION (Memora's log; E01's view, test personas only)
+  no_memory/-                358   33.3%
+  activity/add               357   33.2%
+  preference/add             113   10.5%
+  activity/delete            105    9.8%
+  preference/update           52    4.8%
+  activity/update             39    3.6%
+  preference/delete           29    2.7%
+  goal/add                    22    2.0%
+  total                     1075
+  per persona: academic_researcher 158, business_executive 145, content_writer 151, creative_designer 147, marketing_manager 156, software_engineer 163, startup_founder 155 (range 145-163)
+  flagged user turns (share_memory) by session kind: activity/add 597, preference/add 167, activity/delete 137, activity/update 78, preference/update 76, preference/delete 45, goal/add 22
+  dates: 2025-06-01 to 2025-06-07
+
+2. ANSWER-KEY ROWS PER SESSION (all extracted rows, before E53's exclusion), by the session's kind
+  rows 2484 over 1075 sessions: 2.31 per session on average; per persona: academic_researcher 332, business_executive 371, content_writer 337, creative_designer 349, marketing_manager 371, software_engineer 355, startup_founder 369
+  no_memory/-              n  358  mean  0.00  median  0.0  max   0  zero  358 (100.0%)
+  activity/add             n  357  mean  4.09  median  2.0  max  32  zero    4 ( 1.1%)
+  preference/add           n  113  mean  3.50  median  3.0  max   9  zero    2 ( 1.8%)
+  activity/delete          n  105  mean  1.67  median  1.0  max   5  zero    0 ( 0.0%)
+  preference/update        n   52  mean  3.48  median  3.0  max   8  zero    4 ( 7.7%)
+  activity/update          n   39  mean  2.90  median  3.0  max   9  zero    1 ( 2.6%)
+  preference/delete        n   29  mean  3.17  median  2.0  max   9  zero    0 ( 0.0%)
+  goal/add                 n   22  mean  3.05  median  3.0  max   5  zero    1 ( 4.5%)
+  sessions with at least one row: n  705  mean  3.52  median  2.0  max  32  zero    0 ( 0.0%)
+  rows in a session that has any (10 = 10 or more): 1: 95, 2: 274, 3: 168, 4: 55, 5: 35, 6: 22, 7: 6, 8: 5, 9: 11, 10: 34
+  sessions whose extraction failed 12; rows left out with their records 45 (as E53)
+
+3. ROWS BY STATUS AND KIND (rows E53 uses)
+  status: new 2156, removed 104, no longer 94, done 52, updated 29, replaced 4  (total 2439)
+  kind:   item 889, number 332, task 326, date 322, name 285, preference 207, title 78
+  origin: extract 2334, split 105
+  status by the session's kind:
+    activity/add             new 1432, done 2, updated 2
+    preference/add           new 395, done 1
+    activity/delete          removed 102, done 49, new 9, no longer 5, updated 4
+    preference/update        new 119, no longer 46, removed 2, updated 1, replaced 1
+    activity/update          new 85, updated 22, replaced 3
+    preference/delete        new 49, no longer 43
+    goal/add                 new 67
+
+4. OVER THE WEEK: answer-key entries (build_table: what is true when)
+  details told as true (new or updated): 2185; closed before the end: 446 (20.4%); still true at the end: 1739
+  how they closed (an entry of the same record starting in the closing session): no longer 215, removed (or replaced, no new entry) 117, done 85, updated 29
+  entries holding at the end, by state: true 1739, no longer 274, done 80, false 23
+
+5. PROBES (E53's: code-graded, true at the end) BY THE SESSION THAT INTRODUCED THEM
+  probes 1449 (E53: 1,449; must match)
+  no_memory/-              sessions  358; probes     0; n  358  mean  0.00  median  0.0  max   0  zero  358 (100.0%)
+  activity/add             sessions  357; probes  1080; n  357  mean  3.03  median  2.0  max  31  zero   82 (23.0%)
+  preference/add           sessions  113; probes   152; n  113  mean  1.35  median  1.0  max   5  zero   51 (45.1%)
+  activity/delete          sessions  105; probes     8; n  105  mean  0.08  median  0.0  max   2  zero   98 (93.3%)
+  preference/update        sessions   52; probes    51; n   52  mean  0.98  median  1.0  max   5  zero   25 (48.1%)
+  activity/update          sessions   39; probes    85; n   39  mean  2.18  median  2.0  max   9  zero    5 (12.8%)
+  preference/delete        sessions   29; probes    32; n   29  mean  1.10  median  1.0  max   4  zero   13 (44.8%)
+  goal/add                 sessions   22; probes    41; n   22  mean  1.86  median  2.0  max   4  zero    1 ( 4.5%)
+  sessions introducing at least one probe: 442 of 1075 (41.1%); among them n  442  mean  3.28  median  2.0  max  31  zero    0 ( 0.0%)
+  by kind: item 656, number 302, date 242, name 181, title 68
+  when in the week (by session position): first third 571, middle third 531, last third 347
+
+6. RECORDS (Memora's log, A10): how often each thing the user told about is changed
+  records 485; with an add 456; updated at least once 72; deleted 117; never updated or deleted 315
+  updates per updated record: 1: 55, 2: 15, 3: 2
+  by record type: food_expenses 155, preference 142, todo_list 71, content 54, step_tracker 49, calendar_event 14
+
+7. PER PROBE: changes to the probe's record (Memora's log) and to the probe's own field (answer key)
+  probes whose record is in Memora's log: 1408 of 1449 (the rest are not counted below)
+  update sessions on the probe's record, whole week              : n 1408  mean  0.48  median  0.0  max   2  zero  912 (64.8%)
+  delete sessions on the probe's record, whole week              : n 1408  mean  0.33  median  0.0  max   2  zero 1037 (73.7%)
+  update sessions on the probe's record, after the probe was told: n 1408  mean  0.36  median  0.0  max   2  zero 1032 (73.3%)
+  delete sessions on the probe's record, after the probe was told: n 1408  mean  0.29  median  0.0  max   2  zero 1094 (77.7%)
+  update or delete sessions on the record after the probe was told (5 = 5 or more): 0: 882, 1: 154, 2: 353, 3: 19
+  probes that are an updated value (status updated): 19
+  earlier values of the probe's own field, closed by the time it was told: n 1449  mean  0.06  median  0.0  max   5  zero 1392 (96.1%)
