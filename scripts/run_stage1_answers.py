@@ -7,10 +7,14 @@ computed from these files, with no model calls, by scripts/explore/E54_stage1_fa
 
 Usage (on the EVO-X2, agent, judge and embedding servers up; inside tmux; roughly 1-2 hours):
   uv run python scripts/run_stage1_answers.py
+  uv run python scripts/run_stage1_answers.py --pilot    # the finished pilot run on its development persona (D69)
+The run answered is the one whose agent is the agent of the models file in use (MEMRECON_MODELS), so a run of
+another agent model (D69) is never answered with, or mistaken for, the main run.
 Results: results/stage1/<config>/answers/<persona>/<arm>_<policy>.jsonl, one line per question (question,
 sub-questions, memories shown, answer, the judge's verdict per sub-question), written atomically when the unit
 finishes; a finished unit is skipped, and calls are cached, so an interrupted run resumes cheaply.
 """
+import argparse
 import json
 import os
 import sys
@@ -19,8 +23,8 @@ import time
 from memrecon.answer import ANSWER_K, ANSWER_PROMPT, Answerer, questions
 from memrecon.embed import Embedder
 from memrecon.judge import JUDGE_PROMPT, Judge
-from memrecon.llm import client as model_client
-from memrecon.memora import ROOT, WEEKLY, test_personas
+from memrecon.llm import client as model_client, endpoint
+from memrecon.memora import ROOT, WEEKLY, dev_personas, test_personas
 from memrecon.memory import MemoryStore
 from memrecon.monitor import wait_for_memory
 from memrecon.recall import REWRITE_PROMPT, SELECT_PROMPT
@@ -38,15 +42,27 @@ def say(msg):
         f.write(line + "\n")
 
 
+ap = argparse.ArgumentParser()
+ap.add_argument("--pilot", action="store_true", help="answer the finished pilot run (development personas only, D69)")
+args = ap.parse_args()
+AGENT_MODEL = endpoint("agent").model
+
+
 def stage1_config():
+    """The finished run of this agent model with the current prompts: the full run, or with --pilot the pilot run."""
+    found = []
     for p in sorted(STAGE1.iterdir()):
         f = p / "config.json"
         if p.is_dir() and f.exists():
             c = json.loads(f.read_text())
-            if not c.get("pilot") and not c.get("seed") and c.get("sessions") == "all" and c.get("rewrite_prompt") == REWRITE_PROMPT \
-                    and c.get("select_prompt") == SELECT_PROMPT and (p / "report.md").exists():
-                return p
-    sys.exit("No finished full Stage 1 run with the current prompts.")
+            full = not c.get("pilot") and c.get("sessions") == "all"
+            if bool(c.get("pilot")) == args.pilot and (args.pilot or full) and not c.get("seed") and c.get("agent") == AGENT_MODEL \
+                    and c.get("rewrite_prompt") == REWRITE_PROMPT and c.get("select_prompt") == SELECT_PROMPT and (p / "report.md").exists():
+                found.append(p)
+    if len(found) != 1:
+        sys.exit(f"Expected one finished {'pilot' if args.pilot else 'full'} Stage 1 run of {AGENT_MODEL} with the current prompts, "
+                 f"found {len(found)}: {[p.name for p in found]}")
+    return found[0]
 
 
 def last_snapshot(run):
@@ -57,8 +73,9 @@ def last_snapshot(run):
 cfg = stage1_config()
 say(f"Stage 1 run {cfg.name}; answer prompt {ANSWER_PROMPT}, top {ANSWER_K} memories; judge prompt {JUDGE_PROMPT}")
 agent, embedder = model_client("agent"), Embedder()
-judge = Judge(model_client("judge"), tag="stage1-judge")
-for persona in test_personas():
+judge = Judge(model_client("judge"), tag="stage1-pilot-judge" if args.pilot else "stage1-judge")
+personas = [p for p in dev_personas() if (cfg / p).is_dir()] if args.pilot else test_personas()
+for persona in personas:
     qs = questions(json.loads((WEEKLY / persona / f"evaluation_questions_{persona}.json").read_text()))
     for arm, pol in CONDITIONS:
         out = cfg / "answers" / persona / f"{arm}_{pol}.jsonl"
@@ -75,7 +92,7 @@ for persona in test_personas():
         runs = sorted((r for r in (cfg / persona / arm / pol).glob("run_*") if (r / "summary.json").exists()), key=lambda r: int(r.name[4:]))
         snap = last_snapshot(runs[-1])
         store = MemoryStore.load(snap)
-        answerer = Answerer(agent, store, Retriever(embedder), persona=persona, tag="stage1-answers")
+        answerer = Answerer(agent, store, Retriever(embedder), persona=persona, tag="stage1-pilot-answers" if args.pilot else "stage1-answers")
         t0 = time.monotonic()
         lines = []
         for n, q in enumerate(qs, start=1):

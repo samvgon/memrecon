@@ -90,7 +90,7 @@ for persona in personas:
         out = next_attempt(unit)
         progress(f"{persona} {arm}/{pol}: {len(sessions)} sessions -> {out.relative_to(ROOT)}")
         try:
-            summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1" if not args.seed else f"stage1-seed{args.seed}",
+            summaries.append(policy_run(persona, sessions, arm, pol, agent, embedder, out, tag="stage1-pilot" if args.pilot else "stage1" if not args.seed else f"stage1-seed{args.seed}",
                                         progress=progress, guard=lambda: wait_for_memory(say=progress)))
         except BudgetExceeded as e:
             progress(f"STOPPED: {e}. {persona} {arm}/{pol} is not finished; after raising it, run the same command again "

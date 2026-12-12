@@ -390,6 +390,14 @@ of `results/`. Progress logs: `results/e<n>_progress.log` for exploration runs t
 `EMBED`, `AGENT_SMALL`): `_KIND` (chat or embed), `_FILE` (local `.gguf`), `_NAME` (model name recorded in
 every call), `_PORT`, `_CTX`; for embed, `EMBED_QUERY_PREFIX` and `EMBED_DOC_PREFIX`.
 
+**Second-family pilot files** (D69): `config/models.deepseek-v4-flash.env`, `config/models.mistral-small-2603.env`,
+`config/models.claude-haiku-5.5.env`. The agent is hosted on OpenRouter (`AGENT_PROVIDER=openrouter`, `AGENT_URL`,
+`AGENT_NAME` = OpenRouter's model ID, `AGENT_HOST` = the one hosting company, empty for the pilot, `AGENT_KEY_ENV`);
+the judge and embedding roles are copied unchanged from `config/models.env`, so only the agent differs.
+Ledger tags for these runs: `stage1-pilot` (ingestion and recall, `run_stage1.py --pilot`), `stage1-pilot-answers`
+and `stage1-pilot-judge` (`run_stage1_answers.py --pilot`). `scripts/pilot_models.py` reads them and applies D69's
+pass rule.
+
 **Environment** (`.env`, git-ignored; see `.env.example`): `MEMRECON_MODELS` (which models file),
 `MEMRECON_ALLOW_PAID=1` (needed for any paid call; never set without Sam's say-so), `MEMRECON_BUDGET_USD`,
 `MEMRECON_MIN_FREE_GB` (memory guard, default 8), `MEMRECON_TAG`, `MEMRECON_<ROLE>_URL` and
