@@ -398,6 +398,11 @@ Ledger tags for these runs: `stage1-pilot` (ingestion and recall, `run_stage1.py
 and `stage1-pilot-judge` (`run_stage1_answers.py --pilot`). `scripts/pilot_models.py` reads them and applies D69's
 pass rule.
 
+**Second-family batch** (D72): `config/models.{deepseek-v4-pro, mistral-large-2512, gpt-6-luna, claude-sonnet-5.5,
+gpt-6.1-sol}.env`, same layout. `scripts/family_batch.sh` starts one tmux session per model (`fam-<slug>-<mode>`,
+dots as underscores), each running `scripts/family_batch_one.sh <slug> new|repeat`; logs in
+`results/batch/<slug>-<mode>.log`. `pilot_models.py --model <ID> --cap <USD>` checks one model and exits 0 if it passes.
+
 **Environment** (`.env`, git-ignored; see `.env.example`): `MEMRECON_MODELS` (which models file),
 `MEMRECON_ALLOW_PAID=1` (needed for any paid call; never set without Sam's say-so), `MEMRECON_BUDGET_USD`,
 `MEMRECON_MIN_FREE_GB` (memory guard, default 8), `MEMRECON_TAG`, `MEMRECON_<ROLE>_URL` and
